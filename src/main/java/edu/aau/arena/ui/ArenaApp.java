@@ -1051,45 +1051,85 @@ public final class ArenaApp extends JFrame {
         System.exit(2);
       }
     }
-    try {
-      Repository repository = new Repository(data);
-      ArenaService service;
-      try {
-        service = new ArenaService(repository, demo || capture != null); // The screenshots use demo accounts.
-      } catch (Exception e) {
-        repository.close();
-        throw e;
+    Path file = data, screenshots = capture;
+    boolean fictional = demo || capture != null; // The screenshots use demo accounts.
+    SwingUtilities.invokeLater(() -> start(file, fictional, screenshots));
+  }
+
+  private record Workspace(Repository repository, ArenaService service) {}
+
+  /** Hashing the demo passwords takes seconds, so it runs in the background behind a loading window. */
+  private static void start(Path data, boolean demo, Path screenshots) {
+    JFrame loading = loadingWindow();
+    loading.setVisible(true);
+    new SwingWorker<Workspace, Void>() {
+      @Override
+      protected Workspace doInBackground() throws IOException {
+        return openWorkspace(data, demo);
       }
-      Path destination = capture;
-      SwingUtilities.invokeLater(
-          () -> {
-            ArenaApp app = new ArenaApp(service);
-            app.addWindowListener(
-                new WindowAdapter() {
-                  @Override
-                  public void windowClosed(WindowEvent e) {
-                    try {
-                      repository.close();
-                    } catch (IOException ignored) {
-                    }
-                  }
-                });
-            if (destination == null) app.setVisible(true);
-            else
-              try {
-                app.capture(destination);
-              } catch (IOException e) {
-                e.printStackTrace();
-                app.dispose();
-                System.exit(1);
-              }
-          });
-    } catch (Exception e) {
-      System.err.println("Arena could not start: " + e.getMessage());
-      if (!GraphicsEnvironment.isHeadless())
-        JOptionPane.showMessageDialog(
-            null, e.getMessage(), "Arena could not start", JOptionPane.ERROR_MESSAGE);
-      System.exit(1);
+
+      @Override
+      protected void done() {
+        try {
+          showWorkspace(get(), screenshots);
+        } catch (Exception e) {
+          fail(e.getCause() == null ? e : e.getCause());
+        } finally {
+          loading.dispose();
+        }
+      }
+    }.execute();
+  }
+
+  private static Workspace openWorkspace(Path data, boolean demo) throws IOException {
+    Repository repository = new Repository(data);
+    try {
+      return new Workspace(repository, new ArenaService(repository, demo));
+    } catch (IOException | RuntimeException e) {
+      repository.close();
+      throw e;
     }
+  }
+
+  private static void showWorkspace(Workspace workspace, Path screenshots) throws IOException {
+    ArenaApp app = new ArenaApp(workspace.service());
+    app.addWindowListener(
+        new WindowAdapter() {
+          @Override
+          public void windowClosed(WindowEvent e) {
+            try {
+              workspace.repository().close();
+            } catch (IOException ignored) {
+            }
+          }
+        });
+    if (screenshots == null) app.setVisible(true);
+    else app.capture(screenshots);
+  }
+
+  private static JFrame loadingWindow() {
+    JFrame window = new JFrame("Arena");
+    window.setName("arena-loading");
+    window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+    JPanel content = stack(PAPER);
+    content.setBorder(new EmptyBorder(30, 36, 30, 36));
+    UiComponents.add(content, heading("Arena", 30));
+    gap(content, 8);
+    UiComponents.add(content, label("Opening your workspace…", 14, MUTED, false));
+    gap(content, 18);
+    JProgressBar progress = new JProgressBar();
+    progress.setIndeterminate(true);
+    UiComponents.add(content, progress);
+    window.setContentPane(content);
+    window.setSize(420, 210);
+    window.setLocationRelativeTo(null);
+    return window;
+  }
+
+  private static void fail(Throwable problem) {
+    System.err.println("Arena could not start: " + problem.getMessage());
+    JOptionPane.showMessageDialog(
+        null, problem.getMessage(), "Arena could not start", JOptionPane.ERROR_MESSAGE);
+    System.exit(1);
   }
 }

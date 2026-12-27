@@ -716,6 +716,27 @@ public final class ArenaUiSmokeTest {
           });
           check(service.competitions().stream().anyMatch(c -> c.title().equals("UI Date Control") && c.deadline().equals(deadline)), "Deadline not saved");
         });
+        // Started like the real application, so this part runs outside the event thread.
+        ArenaApp.main(new String[] {"--demo", "--data", root.resolve("startup.bin").toString()});
+        ArenaApp started = null;
+        boolean loadingShown = false;
+        for (int wait = 0; wait < 1000 && started == null; wait++) {
+          for (Window window : Window.getWindows()) {
+            if (!window.isVisible()) continue;
+            if ("arena-loading".equals(window.getName())) loadingShown = true;
+            if (window instanceof ArenaApp other && other != app) started = other;
+          }
+          Thread.sleep(20);
+        }
+        boolean loadingFirst = loadingShown;
+        ArenaApp second = started;
+        test("UI-35", "The first launch shows a loading window while the demo accounts are prepared", () -> {
+          check(second != null, "Arena did not open within twenty seconds");
+          second.dispose();
+          check(loadingFirst, "No window while loading");
+          for (Window window : Window.getWindows())
+            check(!"arena-loading".equals(window.getName()) || !window.isVisible(), "Loading window stayed open");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {
