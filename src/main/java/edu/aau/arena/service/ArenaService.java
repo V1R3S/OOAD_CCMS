@@ -149,7 +149,7 @@ public final class ArenaService {
             e ->
                 manages(c)
                     || e.judgeId().equals(user.id())
-                    || (c.phase().ordinal() >= Phase.PUBLISHED.ordinal()
+                    || (c.phase().resultsVisible()
                         && team(e.teamId()).members().contains(user.id())))
         .toList();
   }
@@ -608,7 +608,7 @@ public final class ArenaService {
             "Complete all required evaluations before publishing results.");
       }
     }
-    Phase next = Phase.values()[c.phase().ordinal() + 1];
+    Phase next = c.phase().next();
     change(
         c.title() + ": " + c.phase() + " → " + next,
         () -> {
@@ -697,7 +697,7 @@ public final class ArenaService {
   public List<Standing> standings(String cid) {
     Competition c = competition(cid);
     require(
-        c.phase().ordinal() >= Phase.PUBLISHED.ordinal() || manages(c),
+        c.phase().resultsVisible() || manages(c),
         "Results are released when the organizer publishes them.");
     if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
       return TournamentRules.forFormat(c.tournamentFormat()).standings(
@@ -769,7 +769,7 @@ public final class ArenaService {
   public List<LeagueStanding> leagueStandings(String cid) {
     Competition c = competition(cid);
     require(c.tournamentFormat() == TournamentFormat.ROUND_ROBIN, "This is not a league competition.");
-    require(c.phase().ordinal() >= Phase.PUBLISHED.ordinal() || manages(c),
+    require(c.phase().resultsVisible() || manages(c),
         "Results are released when the organizer publishes them.");
     return new RoundRobinRules().table(registrations(cid).stream().map(Registration::teamId).toList(),
         matches(cid), tid -> team(tid).name());

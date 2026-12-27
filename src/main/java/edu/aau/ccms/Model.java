@@ -59,6 +59,21 @@ public final class Model {
     PUBLISHED,
     ARCHIVED;
 
+    /** True once everybody may see the results. */
+    public boolean resultsVisible() { return this == PUBLISHED || this == ARCHIVED; }
+
+    /** The step that follows when the organizer advances the competition. */
+    public Phase next() {
+      return switch (this) {
+        case DRAFT -> REGISTRATION;
+        case REGISTRATION -> ACTIVE;
+        case ACTIVE -> JUDGING;
+        case JUDGING -> PUBLISHED;
+        case PUBLISHED -> ARCHIVED;
+        case ARCHIVED -> throw new IllegalStateException("No phase follows " + this + ".");
+      };
+    }
+
     /** True once judging has begun: from here on nobody can submit any more. */
     public boolean submissionsClosed() {
       return this == JUDGING || this == PUBLISHED || this == ARCHIVED;

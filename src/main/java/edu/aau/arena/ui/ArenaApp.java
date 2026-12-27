@@ -528,7 +528,7 @@ public final class ArenaApp extends JFrame {
                   if (JOptionPane.showConfirmDialog(
                           this,
                           "Move to "
-                              + title(Phase.values()[c.phase().ordinal() + 1])
+                              + title(c.phase().next())
                               + "? This transition is final.",
                           "Advance competition",
                           JOptionPane.OK_CANCEL_OPTION)
@@ -631,9 +631,9 @@ public final class ArenaApp extends JFrame {
                           })
                   .toList()));
     }
-    if (c.phase().ordinal() >= Phase.PUBLISHED.ordinal() || service.manages(c))
+    if (c.phase().resultsVisible() || service.manages(c))
       tabs.addTab(
-          c.phase().ordinal() < Phase.PUBLISHED.ordinal() ? "Results preview" : "Leaderboard",
+          c.phase().resultsVisible() ? "Leaderboard" : "Results preview",
           views.leaderboard(c));
     else
       tabs.addTab(
@@ -741,7 +741,7 @@ public final class ArenaApp extends JFrame {
             "Official results. Ranking ties share a place; league ties follow the stated tie-break order.");
     List<Competition> list =
         service.competitions().stream()
-            .filter(c -> c.phase().ordinal() >= Phase.PUBLISHED.ordinal())
+            .filter(c -> c.phase().resultsVisible())
             .toList();
     if (list.isEmpty())
       UiComponents.add(p, empty("No published results yet. Check back after judging."));
