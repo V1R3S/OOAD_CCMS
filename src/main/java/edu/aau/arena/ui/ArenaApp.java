@@ -10,7 +10,6 @@ import edu.aau.arena.rules.CompetitionRules;
 import edu.aau.arena.service.ArenaService;
 import java.awt.*;
 import java.awt.event.*;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.*;
@@ -18,7 +17,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.List;
 import java.util.function.*;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
@@ -736,6 +734,10 @@ public final class ArenaApp extends JFrame {
     refresh();
   }
 
+  void showTab(String title) {
+    competitionTabs.setSelectedIndex(competitionTabs.indexOfTab(title));
+  }
+
   private String nextAction(Competition c) {
     return switch (c.phase()) {
       case DRAFT -> "Open registration  →";
@@ -962,81 +964,6 @@ public final class ArenaApp extends JFrame {
     refresh();
   }
 
-  /** Render actual Swing screens for reproducible documentation; no desktop capture is required. */
-  void capture(Path directory) throws IOException {
-    Files.createDirectories(directory);
-    setSize(1440, 1150);
-    setVisible(true);
-    saveScreen(directory.resolve("01-sign-in.png"));
-    service.login("organizer1@campus.test", "Campus@2026");
-    showShell();
-    saveScreen(directory.resolve("02-overview.png"));
-    showPage("Competitions");
-    saveScreen(directory.resolve("03-competitions.png"));
-    showCompetition("hackathon");
-    saveScreen(directory.resolve("04-competition.png"));
-    showCompetition("robotics");
-    competitionTabs.setSelectedIndex(1);
-    saveScreen(directory.resolve("05-bracket.png"));
-    showPage("Results");
-    saveScreen(directory.resolve("06-results.png"));
-    showPage("My teams");
-    saveScreen(directory.resolve("07-teams.png"));
-    service.logout();
-    service.login("judge3@campus.test", "Campus@2026");
-    showShell();
-    showPage("Judging studio");
-    saveScreen(directory.resolve("08-judging-studio.png"));
-    showCompetition("league");
-    competitionTabs.setSelectedIndex(competitionTabs.indexOfTab("Fixtures"));
-    saveScreen(directory.resolve("09-league-fixtures.png"));
-    captureDialog(() -> dialogs.matchScoreDialog(service.competition("league"), service.matches("league").get(0)),
-        directory.resolve("10-match-score-dialog.png"));
-    service.logout();
-    service.login("judge2@campus.test", "Campus@2026");
-    showShell(); showCompetition("quiz");
-    captureDialog(() -> dialogs.evaluationDialog(service.competition("quiz")), directory.resolve("11-quiz-score-dialog.png"));
-    service.logout(); service.login("organizer1@campus.test", "Campus@2026");
-    showShell(); showCompetition("league");
-    competitionTabs.setSelectedIndex(competitionTabs.indexOfTab("Results preview"));
-    saveScreen(directory.resolve("12-league-table.png"));
-    captureDialog(() -> dialogs.competitionDialog(null), directory.resolve("13-create-competition.png"));
-    dispose();
-  }
-
-  private void captureDialog(Runnable open, Path output) throws IOException {
-    final IOException[] failure = {null};
-    javax.swing.Timer timer = new javax.swing.Timer(250, null);
-    timer.addActionListener(event -> {
-      for (Window window : getOwnedWindows()) if (window instanceof JDialog dialog && dialog.isVisible()) {
-        timer.stop();
-        try { saveComponent(dialog.getContentPane(), output); }
-        catch (IOException error) { failure[0] = error; }
-        finally { dialog.dispose(); }
-        return;
-      }
-    });
-    timer.start();
-    try { open.run(); } finally { timer.stop(); }
-    if (failure[0] != null) throw failure[0];
-  }
-
-  private void saveScreen(Path path) throws IOException {
-    validate();
-    getContentPane().doLayout();
-    saveComponent(getContentPane(), path);
-  }
-
-  private static void saveComponent(Container component, Path path) throws IOException {
-    BufferedImage image =
-        new BufferedImage(
-            component.getWidth(), component.getHeight(), BufferedImage.TYPE_INT_RGB);
-    Graphics2D graphics = image.createGraphics();
-    component.printAll(graphics);
-    graphics.dispose();
-    ImageIO.write(image, "png", path.toFile());
-  }
-
   public static void main(String[] args) {
     // Keep both the legacy property and existing file usable after the rebrand.
     String fallback = Files.exists(Path.of("data/campus.bin")) ? "data/campus.bin" : "data/arena.bin";
@@ -1104,7 +1031,7 @@ public final class ArenaApp extends JFrame {
           }
         });
     if (screenshots == null) app.setVisible(true);
-    else app.capture(screenshots);
+    else new ScreenCapture(app, workspace.service()).capture(screenshots);
   }
 
   private static JFrame loadingWindow() {
