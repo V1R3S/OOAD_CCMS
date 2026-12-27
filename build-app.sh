@@ -9,22 +9,21 @@ if ! command -v javac >/dev/null 2>&1; then
   echo "Arena needs JDK 17 or newer. Set JAVA_HOME or add the JDK bin directory to PATH." >&2
   exit 1
 fi
-classpath_separator=':'
-case "$(uname -s)" in
-  CYGWIN*|MINGW*|MSYS*) classpath_separator=';' ;;
-esac
-# Fixed generated directories relative to the project root.
-rm -rf build/app-classes build/check-classes
-mkdir -p build/app-classes build/check-classes
+# A generated directory relative to the project root.
+rm -rf build/app-classes
+mkdir -p build/app-classes
 find src/main/java -name '*.java' > build/sources.txt
 javac -encoding UTF-8 --release 17 -d build/app-classes @build/sources.txt
 jar --create --file build/arena.jar --main-class edu.aau.arena.ui.ArenaApp -C build/app-classes . -C . aau.png
-if [ "${1:-}" = "test" ] || [ "${1:-}" = "ui-test" ]; then
-  find src/test/java -name '*.java' ! -name 'AcceptanceMavenTest.java' > build/tests.txt
-  javac -encoding UTF-8 --release 17 -cp build/app-classes -d build/check-classes @build/tests.txt
-  java -Djava.awt.headless=true -cp "build/app-classes${classpath_separator}build/check-classes" edu.aau.arena.ArenaServiceTest
-  java -Djava.awt.headless=true -cp "build/app-classes${classpath_separator}build/check-classes" edu.aau.arena.ArenaTournamentTest
-  if [ "${1:-}" = "ui-test" ]; then
-    java -cp "build/arena.jar${classpath_separator}build/check-classes" edu.aau.arena.ArenaUiSmokeTest
-  fi
+# The tests are JUnit tests, so Maven runs them. "ui-test" adds the tests that open windows.
+case "${1:-}" in
+  '') exit 0 ;;
+  test) set -- test ;;
+  ui-test) set -- -Pui-tests test ;;
+  *) echo "Usage: ./build-app.sh [test | ui-test]" >&2; exit 2 ;;
+esac
+if ! command -v mvn >/dev/null 2>&1; then
+  echo "The tests need Maven 3.9 or newer on the PATH." >&2
+  exit 1
 fi
+mvn -B "$@"

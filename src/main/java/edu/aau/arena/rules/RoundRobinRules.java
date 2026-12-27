@@ -7,7 +7,7 @@ import java.util.function.Function;
 public final class RoundRobinRules implements TournamentRules {
   public String explanation() {
     return "Round robin · Every pair meets once. Win 3 points, draw 1, loss 0. "
-        + "Ties: points, wins, score difference, scores for, team name, then stable team ID. "
+        + "Ties: points, wins, score difference, then scores for. Teams equal on all four share the rank. "
         + "All fixtures must finish before certification and publication. Match results are final.";
   }
 
@@ -48,24 +48,30 @@ public final class RoundRobinRules implements TournamentRules {
         winner[1]++; winner[6] += 3; loser[3]++;
       }
     }
-    Comparator<String> order = Comparator.<String>comparingInt(t -> stats.get(t)[6]).reversed()
+    Comparator<String> byResult = Comparator.<String>comparingInt(t -> stats.get(t)[6]).reversed()
         .thenComparing(Comparator.<String>comparingInt(t -> stats.get(t)[1]).reversed())
         .thenComparing(Comparator.<String>comparingInt(t -> stats.get(t)[4] - stats.get(t)[5]).reversed())
-        .thenComparing(Comparator.<String>comparingInt(t -> stats.get(t)[4]).reversed())
-        .thenComparing(name, String.CASE_INSENSITIVE_ORDER).thenComparing(Function.identity());
-    List<String> ordered = teams.stream().sorted(order).toList();
+        .thenComparing(Comparator.<String>comparingInt(t -> stats.get(t)[4]).reversed());
+    // Name and ID only decide the order on screen, never the rank.
+    List<String> ordered = teams.stream().sorted(byResult
+        .thenComparing(name, String.CASE_INSENSITIVE_ORDER).thenComparing(Function.identity())).toList();
     List<LeagueStanding> table = new ArrayList<>();
+    int rank = 0;
     for (int i = 0; i < ordered.size(); i++) {
       String team = ordered.get(i); int[] s = stats.get(team);
-      table.add(new LeagueStanding(i + 1, team, name.apply(team), s[0], s[1], s[2], s[3], s[4], s[5], s[6]));
+      if (i == 0 || byResult.compare(ordered.get(i - 1), team) != 0) rank = i + 1;
+      table.add(new LeagueStanding(rank, team, name.apply(team), s[0], s[1], s[2], s[3], s[4], s[5], s[6]));
     }
     return List.copyOf(table);
   }
 
   public List<Standing> standings(List<String> teams, List<Match> matches, Function<String, String> name) {
     boolean complete = matchesComplete(matches);
-    return table(teams, matches, name).stream().map(s -> new Standing(s.rank(), s.teamId(), s.team(), s.points(),
-        (complete && s.rank() == 1 ? "Champion · " : "") + "P " + s.played() + " W " + s.won()
+    List<LeagueStanding> table = table(teams, matches, name);
+    boolean joint = table.stream().filter(s -> s.rank() == 1).count() > 1;
+    String title = joint ? "Joint champion · " : "Champion · ";
+    return table.stream().map(s -> new Standing(s.rank(), s.teamId(), s.team(), s.points(),
+        (complete && s.rank() == 1 ? title : "") + "P " + s.played() + " W " + s.won()
         + " D " + s.drawn() + " L " + s.lost() + " Diff " + s.difference())).toList();
   }
 }

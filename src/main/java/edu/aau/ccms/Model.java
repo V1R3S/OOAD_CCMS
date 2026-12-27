@@ -57,21 +57,77 @@ public final class Model {
     ACTIVE,
     JUDGING,
     PUBLISHED,
-    ARCHIVED
+    ARCHIVED,
+    CANCELLED; // Last, because it is not a step: next() never leads here.
+
+    /** True once everybody may see the results. */
+    public boolean resultsVisible() { return this == PUBLISHED || this == ARCHIVED; }
+
+    /** Results that everybody has seen cannot be taken back. */
+    public boolean canCancel() { return !resultsVisible() && this != CANCELLED; }
+
+    /** True once nothing can happen in the competition any more. */
+    public boolean finished() { return this == ARCHIVED || this == CANCELLED; }
+
+    /** The step that follows when the organizer advances the competition. */
+    public Phase next() {
+      return switch (this) {
+        case DRAFT -> REGISTRATION;
+        case REGISTRATION -> ACTIVE;
+        case ACTIVE -> JUDGING;
+        case JUDGING -> PUBLISHED;
+        case PUBLISHED -> ARCHIVED;
+        case ARCHIVED, CANCELLED -> throw new IllegalStateException("No phase follows " + this + ".");
+      };
+    }
+
+    /** True once judging has begun: from here on nobody can submit any more. */
+    public boolean submissionsClosed() {
+      return this == JUDGING || this == PUBLISHED || this == ARCHIVED;
+    }
   }
 
-  public record User(String id, String name, String email, Role role, String password)
+  /** The password is a salted hash. A temporary one must be changed before anything else. */
+  public record User(
+      String id, String name, String email, Role role, String password, boolean temporaryPassword)
       implements Serializable {
+    public User(String id, String name, String email, Role role, String password) {
+      this(id, name, email, role, password, false);
+    }
+
+    public User withPassword(String hash, boolean temporary) {
+      return new User(id, name, email, role, hash, temporary);
+    }
+
     @Override
     public String toString() {
       return name + " · " + role;
     }
   }
 
-  public record Team(String id, String name, String captainId, List<String> members)
+  /** A closed team was deleted by its captain. It is kept, because old results still name it. */
+  public record Team(String id, String name, String captainId, List<String> members, boolean closed)
       implements Serializable {
     public Team {
       members = List.copyOf(members);
+    }
+
+    public Team(String id, String name, String captainId, List<String> members) {
+      this(id, name, captainId, members, false);
+    }
+
+    public Team withCaptain(String userId) { return new Team(id, name, userId, members); }
+
+    public Team close() { return new Team(id, name, captainId, members, true); }
+
+    public Team withMember(String userId) {
+      List<String> more = new ArrayList<>(members);
+      more.add(userId);
+      return new Team(id, name, captainId, more);
+    }
+
+    public Team withoutMember(String userId) {
+      return new Team(id, name, captainId, members.stream().filter(m -> !m.equals(userId)).toList());
     }
 
     @Override
@@ -125,21 +181,16 @@ public final class Model {
           capacity, teamSize, deadline, judgeIds, type, tournamentFormat, quizMaxPoints);
     }
 
-    public Competition withPhase(Phase next) {
-      return new Competition(
-          id,
-          title,
-          description,
-          format,
-          next,
-          organizerId,
-          capacity,
-          teamSize,
-          deadline,
-          judgeIds,
-          type,
-          tournamentFormat,
-          quizMaxPoints);
+    /** Judges give scores. Otherwise the teams play matches. */
+    public boolean scored() { return tournamentFormat == TournamentFormat.SCORE_BASED; }
+
+    public Competition withPhase(Phase next) { return with(next, deadline); }
+
+    public Competition withDeadline(LocalDateTime later) { return with(phase, later); }
+
+    private Competition with(Phase phase, LocalDateTime deadline) {
+      return new Competition(id, title, description, format, phase, organizerId, capacity, teamSize,
+          deadline, judgeIds, type, tournamentFormat, quizMaxPoints);
     }
 
     @Override
@@ -168,8 +219,21 @@ public final class Model {
     return null; // New combinations have no legacy equivalent. Never mislabel them as PROJECT.
   }
 
-  public record Registration(String id, String competitionId, String teamId)
-      implements Serializable {}
+  /** Keeps the members and captain of the team in this competition. The team itself may change later. */
+  public record Registration(
+      String id, String competitionId, String teamId, List<String> members, String captainId)
+      implements Serializable {
+    public Registration {
+      if (members != null) members = List.copyOf(members); // Null only while an older file is read.
+    }
+
+    public Registration withCaptain(String userId) {
+      return new Registration(id, competitionId, teamId, members, userId);
+    }
+  }
+
+  /** A student waiting for the captain's decision. */
+  public record JoinRequest(String id, String teamId, String studentId) implements Serializable {}
 
   public record Submission(
       String id,
@@ -181,7 +245,10 @@ public final class Model {
       LocalDateTime submittedAt)
       implements Serializable {}
 
-  /** Project: a,b,c are rubric scores. Programming: solved, elapsed, wrong attempts. Quiz: a is points; b,c are zero. */
+  /**
+   * The stored names a, b and c must stay, because old files contain them. What they mean depends on the
+   * competition type, so use the named accessors.
+   */
   public record Evaluation(
       String id,
       String competitionId,
@@ -191,7 +258,20 @@ public final class Model {
       int b,
       int c,
       String feedback)
-      implements Serializable {}
+      implements Serializable {
+    // Project
+    public int innovation() { return a; }
+    public int execution() { return b; }
+    public int presentation() { return c; }
+
+    // Programming
+    public int problemsSolved() { return a; }
+    public int elapsedMinutes() { return b; }
+    public int wrongAttempts() { return c; }
+
+    // Quiz
+    public int quizPoints() { return a; }
+  }
 
   public record Match(
       String id,
@@ -221,7 +301,14 @@ public final class Model {
     }
   }
 
-  public record Standing(int rank, String teamId, String team, double score, String detail) {}
+  /** One result row. Rank 0 means the team takes no place, because it never submitted. */
+  public record Standing(int rank, String teamId, String team, double score, String detail) {
+    public static Standing withoutSubmission(String teamId, String team) {
+      return new Standing(0, teamId, team, 0, "No submission");
+    }
+
+    public boolean ranked() { return rank > 0; }
+  }
 
   public record LeagueStanding(int rank, String teamId, String team, int played, int won,
       int drawn, int lost, int scored, int conceded, int points) {
@@ -241,6 +328,23 @@ public final class Model {
     public void upgradeSchema() {
       if (schema != 1 && schema != 2) throw new IllegalArgumentException("Unsupported data version.");
       schema = 2;
+      // Deserialization skips field initializers, so a map that an older file lacks arrives as null.
+      if (joinRequests == null) joinRequests = new LinkedHashMap<>();
+      addMissingRosters();
+    }
+
+    /** Older files have no rosters. Teams were locked then, so the current members are the original ones. */
+    private void addMissingRosters() {
+      registrations.replaceAll(
+          (id, r) -> {
+            Team t = teams.get(r.teamId());
+            return new Registration(
+                id,
+                r.competitionId(),
+                r.teamId(),
+                r.members() != null ? r.members() : t.members(),
+                r.captainId() != null ? r.captainId() : t.captainId());
+          });
     }
 
     private Map<String, User> users = new LinkedHashMap<>();
@@ -265,6 +369,12 @@ public final class Model {
 
     public Map<String, Registration> registrations() {
       return registrations;
+    }
+
+    private Map<String, JoinRequest> joinRequests = new LinkedHashMap<>();
+
+    public Map<String, JoinRequest> joinRequests() {
+      return joinRequests;
     }
 
     private Map<String, Submission> submissions = new LinkedHashMap<>();

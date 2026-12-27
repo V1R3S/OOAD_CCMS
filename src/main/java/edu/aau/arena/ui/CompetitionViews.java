@@ -77,7 +77,8 @@ final class CompetitionViews {
         label(
             title(competition.phase()),
             10,
-            competition.phase() == Phase.JUDGING ? GOLD : GREEN,
+            competition.phase() == Phase.JUDGING ? GOLD
+                : competition.phase() == Phase.CANCELLED ? MUTED : GREEN,
             true);
     status.setOpaque(true);
     status.setBackground(new Color(237, 243, 236));
@@ -239,7 +240,9 @@ final class CompetitionViews {
           service.leagueStandings(c.id()).stream().map(s -> new Object[] {s.rank(), s.team(), s.played(),
               s.won(), s.drawn(), s.lost(), s.scored(), s.conceded(), s.difference(), s.points()}).toList()));
       boolean complete = TournamentRules.forFormat(c.tournamentFormat()).matchesComplete(service.matches(c.id()));
-      p.add(wrappedLabel(complete && !rows.isEmpty() ? "Champion: " + rows.get(0).team()
+      List<String> champions = rows.stream().filter(s -> s.rank() == 1).map(Standing::team).toList();
+      p.add(wrappedLabel(complete && !rows.isEmpty()
+          ? (champions.size() > 1 ? "Joint champions: " : "Champion: ") + String.join(", ", champions)
           : "Provisional league table — all fixtures must finish to determine the champion.", 13, GREEN, true), BorderLayout.NORTH);
     } else p.add(
         table(
@@ -248,9 +251,9 @@ final class CompetitionViews {
                 .map(
                     s ->
                         new Object[] {
-                          s.rank(),
+                          s.ranked() ? s.rank() : "—",
                           s.team(),
-                          String.format(Locale.ROOT, "%.2f", s.score()),
+                          s.ranked() ? String.format(Locale.ROOT, "%.2f", s.score()) : "—",
                           s.detail()
                         })
                 .toList()));
@@ -267,7 +270,7 @@ final class CompetitionViews {
                             app, "Replace the existing file?", "Export", JOptionPane.YES_NO_OPTION)
                         != JOptionPane.YES_OPTION) return;
                 try {
-                  Files.writeString(path, service.standingsCsv(c.id()));
+                  Files.write(path, service.standingsFile(c.id()));
                   JOptionPane.showMessageDialog(app, "Standings exported.");
                 } catch (IOException e) {
                   throw new IllegalStateException("Could not write that file.", e);

@@ -11,4 +11,4 @@ if (!$jdkHome -or !(Test-Path (Join-Path $jdkHome 'bin\javac.exe'))) {
 }
 $java = if ($jdkHome) { Join-Path $jdkHome 'bin\java.exe' } else { 'java' }
 Push-Location $PSScriptRoot
-try { & $java -jar build\arena.jar --data $DataFile; if ($LASTEXITCODE -ne 0) { throw "Arena exited with code $LASTEXITCODE" } } finally { Pop-Location }
+try { & $java -jar build\arena.jar --data $DataFile --demo; if ($LASTEXITCODE -ne 0) { throw "Arena exited with code $LASTEXITCODE" } } finally { Pop-Location }

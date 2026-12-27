@@ -9,6 +9,7 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
+import javax.swing.text.DefaultCaret;
 
 final class UiComponents {
   static JPanel panel(LayoutManager layout, Color color) {
@@ -53,7 +54,10 @@ final class UiComponents {
   }
 
   static JTextArea paragraph(String text, Color background) {
-    JTextArea a = new JTextArea(text);
+    JTextArea a = new JTextArea();
+    // The caret would scroll the whole page down to the last paragraph.
+    ((DefaultCaret) a.getCaret()).setUpdatePolicy(DefaultCaret.NEVER_UPDATE);
+    a.setText(text);
     a.setEditable(false);
     a.setLineWrap(true);
     a.setWrapStyleWord(true);
@@ -130,7 +134,7 @@ final class UiComponents {
       TableColumn column = t.getColumnModel().getColumn(i);
       String name = columns[i];
       boolean identity = Set.of("Team", "Name", "Home", "Away", "Captain", "Judge", "Who").contains(name);
-      boolean description = Set.of("Details", "Feedback", "Action", "Project", "Email").contains(name);
+      boolean description = Set.of("Details", "Feedback", "Scores", "Action", "Project", "Email").contains(name);
       column.setMinWidth(identity ? 160 : description ? 180 : 55);
       column.setPreferredWidth(identity ? 200 : description ? 300 : 85);
     }

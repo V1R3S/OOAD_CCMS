@@ -4,21 +4,18 @@ import static edu.aau.ccms.Model.*;
 import java.util.*;
 import java.util.function.Function;
 
-/** Tournament strategy: fixture generation, advancement, completion, and match standings. */
+/** How matches are drawn up and decided. Scored competitions follow CompetitionRules. */
 public interface TournamentRules {
   String explanation();
   List<Match> start(String competitionId, List<String> teamIds);
   List<Match> nextRound(String competitionId, List<Match> matches);
   boolean matchesComplete(List<Match> matches);
 
-  default List<Standing> standings(List<String> teams, List<Match> matches,
-      Function<String, String> teamName) {
-    throw new IllegalArgumentException("Score-based standings use competition scoring rules.");
-  }
+  List<Standing> standings(List<String> teams, List<Match> matches, Function<String, String> teamName);
 
   static TournamentRules forFormat(TournamentFormat format) {
     return switch (format) {
-      case SCORE_BASED -> new ScoreRankingRules();
+      case SCORE_BASED -> throw new IllegalArgumentException("Score-based competitions have no matches.");
       case KNOCKOUT -> new KnockoutTournamentRules();
       case ROUND_ROBIN -> new RoundRobinRules();
     };

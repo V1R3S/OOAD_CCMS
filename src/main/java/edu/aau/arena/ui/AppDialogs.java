@@ -103,10 +103,9 @@ final class AppDialogs {
     cap.setName("competition-capacity");
     JSpinner quizMaximum = new JSpinner(new SpinnerNumberModel(c == null || c.quizMaxPoints() == 0 ? 100 : c.quizMaxPoints(), 1, 10000, 1));
     quizMaximum.setName("quiz-maximum");
-    JTextField deadline =
-        field(
-            (c == null ? LocalDateTime.now().plusDays(30).withSecond(0).withNano(0) : c.deadline())
-                .toString());
+    JSpinner deadline =
+        dateTime(c == null ? service.now().plusDays(30).withSecond(0).withNano(0) : c.deadline());
+    deadline.setName("competition-deadline");
     List<UserSummary> judges = service.judges();
     JList<UserSummary> judgeList = new JList<>(judges.toArray(UserSummary[]::new));
     judgeList.setCellRenderer(plainRenderer());
@@ -123,7 +122,7 @@ final class AppDialogs {
     row(p, 4, "Maximum teams", cap);
     row(p, 5, "Maximum members / team", size);
     JLabel quizLabel = row(p, 6, "Maximum quiz points", quizMaximum);
-    JLabel deadlineLabel = row(p, 7, "Deadline (YYYY-MM-DDTHH:MM)", deadline);
+    JLabel deadlineLabel = row(p, 7, "Deadline", deadline);
     row(p, 8, "Judges (Ctrl-click to select)", new JScrollPane(judgeList));
     JTextArea explanation = paragraph("", PAPER);
     explanation.setName("competition-rules-explanation");
@@ -144,7 +143,7 @@ final class AppDialogs {
       explanation.setText(ArenaService.rulesExplanation(sample));
       deadlineLabel.setText(ArenaService.requiresSubmission(sample)
           ? "Registration / submission closes" : "Registration closes");
-      deadline.setToolTipText("Local date and time: YYYY-MM-DDTHH:MM. Registration opens when you advance the draft.");
+      deadline.setToolTipText("Local date and time. Registration opens when you advance the draft.");
       p.revalidate(); p.repaint();
     };
     Runnable updateFormats = () -> {
@@ -167,12 +166,7 @@ final class AppDialogs {
         () -> {
           Set<String> selected = new HashSet<>();
           judgeList.getSelectedValuesList().forEach(u -> selected.add(u.id()));
-          LocalDateTime date;
-          try {
-            date = LocalDateTime.parse(deadline.getText().strip());
-          } catch (Exception e) {
-            throw new IllegalArgumentException("Enter a future local deadline using YYYY-MM-DDTHH:MM.");
-          }
+          LocalDateTime date = dateTime(deadline);
           if (c == null)
             service.createCompetition(
                 name.getText(),
@@ -200,10 +194,60 @@ final class AppDialogs {
         });
   }
 
+  void deadlineDialog(Competition c) {
+    LocalDateTime now = service.now().withSecond(0).withNano(0);
+    JSpinner deadline = dateTime((c.deadline().isAfter(now) ? c.deadline() : now).plusDays(7));
+    deadline.setName("new-deadline");
+    JPanel p = form();
+    row(p, 0, "Current deadline", label(c.deadline().format(ArenaApp.DATE), 13, MUTED, false));
+    row(p, 1, "New deadline", deadline);
+    dialog(
+        "Extend deadline",
+        p,
+        () -> {
+          service.extendDeadline(c.id(), dateTime(deadline));
+          app.showCompetition(c.id());
+        });
+  }
+
+  private static JSpinner dateTime(LocalDateTime value) {
+    JSpinner spinner = new JSpinner(new SpinnerDateModel());
+    spinner.setEditor(new JSpinner.DateEditor(spinner, "dd MMM yyyy  HH:mm"));
+    spinner.setValue(Date.from(value.atZone(ZoneId.systemDefault()).toInstant()));
+    return spinner;
+  }
+
+  /** Reads the spinner, including text the user typed but did not confirm with Enter. */
+  private static LocalDateTime dateTime(JSpinner spinner) {
+    try {
+      spinner.commitEdit();
+    } catch (java.text.ParseException e) {
+      throw new IllegalArgumentException("Enter the deadline as day, month, year and time.");
+    }
+    return LocalDateTime.ofInstant(((Date) spinner.getValue()).toInstant(), ZoneId.systemDefault());
+  }
+
   private List<Team> captainTeams() {
     return service.teams().stream()
         .filter(t -> t.captainId().equals(service.currentUser().id()))
         .toList();
+  }
+
+  void captainDialog(Team t) {
+    List<String> others = t.members().stream().filter(m -> !m.equals(t.captainId())).toList();
+    JComboBox<String> choice =
+        new JComboBox<>(others.stream().map(service::userName).toArray(String[]::new));
+    choice.setRenderer(plainRenderer());
+    int answer =
+        JOptionPane.showConfirmDialog(
+            app,
+            new Object[] {"Choose the new captain of the team.", choice},
+            "Change captain",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE);
+    if (answer != JOptionPane.OK_OPTION) return;
+    service.transferCaptaincy(t.id(), others.get(choice.getSelectedIndex()));
+    app.showPage("My teams");
   }
 
   void registrationDialog(Competition c, boolean withdraw) {
@@ -268,9 +312,14 @@ final class AppDialogs {
 
   void evaluationDialog(Competition c) {
     List<Team> teams =
-        service.registrations(c.id()).stream().map(r -> service.team(r.teamId())).toList();
+        service.registrations(c.id()).stream()
+            .map(Registration::teamId)
+            .filter(tid -> !ArenaService.requiresSubmission(c)
+                || service.submissions(c.id()).stream().anyMatch(s -> s.teamId().equals(tid)))
+            .map(service::team)
+            .toList();
     if (teams.isEmpty())
-      throw new IllegalArgumentException("There are no registered teams to evaluate.");
+      throw new IllegalArgumentException("There are no teams to evaluate.");
     JComboBox<Team> team = new JComboBox<>(teams.toArray(Team[]::new));
     team.setRenderer(plainRenderer());
     boolean project = c.type() == CompetitionType.PROJECT;
@@ -287,6 +336,7 @@ final class AppDialogs {
                   .filter(
                       e -> e.teamId().equals(tid) && e.judgeId().equals(service.currentUser().id()))
                   .findFirst();
+          // The three controls are the stored values in order. Their labels depend on the type.
           a.setValue(old.map(Evaluation::a).orElse(0));
           b.setValue(old.map(Evaluation::b).orElse(0));
           third.setValue(old.map(Evaluation::c).orElse(0));
@@ -391,6 +441,22 @@ final class AppDialogs {
               email.getText(),
               (Role) roles.getSelectedItem(),
               new String(pass.getPassword()));
+          pass.setText("");
+          app.showPage("People");
+        });
+  }
+
+  void temporaryPasswordDialog(UserSummary u) {
+    JPanel p = form();
+    JPasswordField pass = new JPasswordField();
+    styleField(pass);
+    row(p, 0, "Account", label(u.name() + " · " + u.email(), 13, MUTED, false));
+    row(p, 1, "Temporary password (8+ characters)", pass);
+    dialog(
+        "Set temporary password",
+        p,
+        () -> {
+          service.setTemporaryPassword(u.id(), new String(pass.getPassword()));
           pass.setText("");
           app.showPage("People");
         });

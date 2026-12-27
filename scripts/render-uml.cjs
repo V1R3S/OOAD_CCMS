@@ -14,7 +14,7 @@ async function main() {
   if (!fontPath || !fs.existsSync(fontPath)) {
     throw new Error('Provide --font followed by the path to DejaVuSans.ttf.');
   }
-  const directory = path.resolve(__dirname, '../reports/assets/uml');
+  const directory = path.resolve(__dirname, '../report/assets/uml');
   const sources = fs.readdirSync(directory).filter(name => name.endsWith('.svg')).sort();
   if (!sources.includes('08_design_class.svg')) throw new Error('The source-checked Design Class Diagram is missing.');
   const fontData = fs.readFileSync(fontPath).toString('base64');
