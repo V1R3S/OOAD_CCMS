@@ -519,6 +519,47 @@ public final class ArenaTournamentTest {
         check(f.service.competition("hackathon").phase() == Phase.CANCELLED, "Admin could not cancel");
       }
     });
+    test("AR-37", "Archiving unlocks the roster and old results keep the original members", () -> {
+      try (Fixture f = new Fixture()) {
+        String cid = f.start(CompetitionType.QUIZ, TournamentFormat.SCORE_BASED, 5);
+        f.login("student10"); rejects("locked", () -> f.service.leaveTeam("nova"));
+        f.login("student8"); rejects("locked", () -> f.service.joinTeam("nova"));
+        f.login("organizer1"); f.service.advance(cid); f.login("judge1");
+        for (String team : TEAMS) f.service.evaluate(cid, team, 10, 0, 0, "Official score");
+        f.login("organizer1"); f.service.advance(cid);
+        f.login("student10"); rejects("locked", () -> f.service.leaveTeam("nova"));
+        f.login("organizer1"); f.service.advance(cid);
+        f.login("student10"); f.service.leaveTeam("nova");
+        check(f.service.evaluations(cid).stream().map(Evaluation::teamId).toList().equals(List.of("nova")), "Former member lost the feedback");
+        f.login("student8"); f.service.joinTeam("nova");
+        check(f.service.evaluations(cid).stream().map(Evaluation::teamId).toList().equals(List.of("circuit")), "New member sees old feedback");
+        check(f.service.team("nova").members().equals(List.of("student9", "student8")), "Roster did not change");
+        Registration stored = f.repository.load().registrations().values().stream()
+            .filter(r -> r.competitionId().equals(cid) && r.teamId().equals("nova")).findFirst().orElseThrow();
+        check(List.of("student9", "student10").equals(stored.members()), "Original roster lost: " + stored.members());
+      }
+    });
+    test("AR-38", "Cancelling unlocks the roster and former members still see their submission", () -> {
+      try (Fixture f = new Fixture()) {
+        String cid = f.start(CompetitionType.PROJECT, TournamentFormat.SCORE_BASED, 5);
+        f.submit(cid, 4); f.login("organizer1"); f.service.cancel(cid);
+        f.login("student10"); f.service.leaveTeam("nova");
+        check(f.service.submissions(cid).size() == 1, "Former member lost the submission");
+        f.login("student2"); rejects("locked", () -> f.service.leaveTeam("alpha"));
+      }
+    });
+    test("AR-39", "Old files without stored rosters use the members the team has when loaded", () -> {
+      for (String name : List.of("legacy-campus-v1.bin", "legacy-active-v1.bin")) {
+        Path copy = Files.createTempDirectory(Path.of("build"), "legacy-roster-").resolve("campus.bin");
+        Files.copy(Path.of("src/test/resources").resolve(name), copy);
+        try (Repository repository = new Repository(copy)) {
+          State old = repository.load();
+          check(!old.registrations().isEmpty(), "Fixture has no registrations");
+          for (Registration r : old.registrations().values())
+            check(old.teams().get(r.teamId()).members().equals(r.members()), name + ": no roster for " + r.id());
+        }
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);

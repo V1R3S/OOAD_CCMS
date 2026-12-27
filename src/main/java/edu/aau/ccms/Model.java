@@ -187,8 +187,13 @@ public final class Model {
     return null; // New combinations have no legacy equivalent. Never mislabel them as PROJECT.
   }
 
-  public record Registration(String id, String competitionId, String teamId)
-      implements Serializable {}
+  /** Keeps the members the team had when it registered. The team itself may change later. */
+  public record Registration(String id, String competitionId, String teamId, List<String> members)
+      implements Serializable {
+    public Registration {
+      if (members != null) members = List.copyOf(members); // Null only while an older file is read.
+    }
+  }
 
   public record Submission(
       String id,
@@ -267,6 +272,17 @@ public final class Model {
     public void upgradeSchema() {
       if (schema != 1 && schema != 2) throw new IllegalArgumentException("Unsupported data version.");
       schema = 2;
+      addMissingRosters();
+    }
+
+    /** Older files have no rosters. Teams were locked then, so the current members are the original ones. */
+    private void addMissingRosters() {
+      registrations.replaceAll(
+          (id, r) ->
+              r.members() != null
+                  ? r
+                  : new Registration(
+                      id, r.competitionId(), r.teamId(), teams.get(r.teamId()).members()));
     }
 
     private Map<String, User> users = new LinkedHashMap<>();

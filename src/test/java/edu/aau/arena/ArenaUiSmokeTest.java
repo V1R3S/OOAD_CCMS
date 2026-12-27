@@ -583,6 +583,23 @@ public final class ArenaUiSmokeTest {
           button("Results").doClick();
           check(children(app).stream().noneMatch(c -> c instanceof JLabel l && l.getText().equals("UI Cancelled Event")), "Cancelled event on the results page");
         });
+        test("UI-26", "An archived event keeps showing the team size it was played with", () -> {
+          as("student10"); String solo = service.createTeam("UI Old Roster").id();
+          as("student9"); service.joinTeam(solo);
+          as("organizer1");
+          String cid = service.createCompetition("UI Archived Quiz", "Prepared for a UI test.", Model.CompetitionType.QUIZ,
+              Model.TournamentFormat.SCORE_BASED, 8, 4, LocalDateTime.now(CLOCK).plusDays(1), java.util.Set.of("judge1"), 20).id();
+          service.advance(cid);
+          as("student10"); service.register(cid, solo); as("student1"); service.register(cid, "alpha");
+          as("organizer1"); service.advance(cid); service.advance(cid);
+          as("judge1"); service.evaluate(cid, solo, 9, 0, 0, "Good."); service.evaluate(cid, "alpha", 8, 0, 0, "Good.");
+          as("organizer1"); service.advance(cid); service.advance(cid);
+          as("student9"); service.leaveTeam(solo);
+          visit("organizer1", cid);
+          JTable teams = tableIn("Teams");
+          check(teams.getValueAt(0, 0).equals("UI Old Roster") && teams.getValueAt(0, 2).toString().equals("2"),
+              "Archived event shows " + teams.getValueAt(0, 2) + " members");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

@@ -585,12 +585,13 @@ public final class ArenaApp extends JFrame {
         table(
             new String[] {"Team", "Captain", "Members"},
             service.registrations(cid).stream()
-                .map(r -> service.team(r.teamId()))
                 .map(
-                    t ->
-                        new Object[] {
-                          t.name(), service.userName(t.captainId()), t.members().size()
-                        })
+                    r -> {
+                      Team t = service.team(r.teamId());
+                      return new Object[] {
+                        t.name(), service.userName(t.captainId()), r.members().size()
+                      };
+                    })
                 .toList()));
     if (c.tournamentFormat() == TournamentFormat.KNOCKOUT) tabs.addTab("Bracket", views.bracket(c));
     else if (c.tournamentFormat() == TournamentFormat.ROUND_ROBIN) tabs.addTab("Fixtures", views.fixtures(c));

@@ -136,7 +136,7 @@ public final class ArenaService {
         "Only assigned judges and competition staff may view submissions.");
     return state.submissions().values().stream()
         .filter(s -> s.competitionId().equals(cid))
-        .filter(s -> user.role() != Role.STUDENT || team(s.teamId()).members().contains(user.id()))
+        .filter(s -> user.role() != Role.STUDENT || competedIn(cid, s.teamId(), user))
         .toList();
   }
 
@@ -150,8 +150,14 @@ public final class ArenaService {
                 manages(c)
                     || e.judgeId().equals(user.id())
                     || (c.phase().resultsVisible()
-                        && team(e.teamId()).members().contains(user.id())))
+                        && competedIn(cid, e.teamId(), user)))
         .toList();
+  }
+
+  /** Uses the roster of the registration, so later team changes do not affect who sees old results. */
+  private boolean competedIn(String cid, String tid, User user) {
+    return registrations(cid).stream()
+        .anyMatch(r -> r.teamId().equals(tid) && r.members().contains(user.id()));
   }
 
   public List<Match> matches(String cid) {
@@ -280,13 +286,19 @@ public final class ArenaService {
         });
   }
 
+  private void requireUnlockedRoster(String tid) {
+    require(
+        state.registrations().values().stream()
+            .filter(r -> r.teamId().equals(tid))
+            .allMatch(r -> state.competitions().get(r.competitionId()).phase().finished()),
+        "This roster is locked until every competition the team is registered in is archived or cancelled.");
+  }
+
   public void joinTeam(String tid) {
     User u = role(Role.STUDENT);
     Team t = team(tid);
     require(!t.members().contains(u.id()), "You already belong to this team.");
-    require(
-        state.registrations().values().stream().noneMatch(r -> r.teamId().equals(tid)),
-        "This roster is locked because the team is registered. Join an unregistered team.");
+    requireUnlockedRoster(tid);
     require(t.members().size() < 8, "A team can have at most eight members.");
     change(
         "Joined team: " + t.name(),
@@ -305,9 +317,7 @@ public final class ArenaService {
     require(
         !t.captainId().equals(uid),
         "The captain must keep the team. Create or join another team if needed.");
-    require(
-        state.registrations().values().stream().noneMatch(r -> r.teamId().equals(tid)),
-        "Registered team rosters are locked.");
+    requireUnlockedRoster(tid);
     change(
         "Left team: " + t.name(),
         () -> {
@@ -474,12 +484,12 @@ public final class ArenaService {
         existing.stream().noneMatch(r -> r.teamId().equals(tid)), "Team is already registered.");
     require(
         existing.stream()
-            .noneMatch(r -> team(r.teamId()).members().stream().anyMatch(t.members()::contains)),
+            .noneMatch(r -> r.members().stream().anyMatch(t.members()::contains)),
         "A member is already registered in another team for this competition.");
     change(
         "Registered " + t.name() + " in " + c.title(),
         () -> {
-          Registration r = new Registration(id(), cid, tid);
+          Registration r = new Registration(id(), cid, tid, t.members());
           state.registrations().put(r.id(), r);
           return null;
         });
