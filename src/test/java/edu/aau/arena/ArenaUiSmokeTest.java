@@ -99,7 +99,7 @@ public final class ArenaUiSmokeTest {
   private static JButton named(String name) { return find(app, JButton.class, b -> name.equals(b.getName())); }
 
   private static boolean hasLabel(String text) {
-    return children(app).stream().anyMatch(c -> c instanceof JLabel l && l.getText().contains(text));
+    return children(app).stream().anyMatch(c -> c instanceof JLabel l && l.getText() != null && l.getText().contains(text));
   }
 
   private static void openPage(String account, String page) {
@@ -698,6 +698,10 @@ public final class ArenaUiSmokeTest {
             String heading = find(app, JLabel.class, l -> "page-heading".equals(l.getName())).getText();
             check(heading.startsWith(expected[i]), "At " + hours[i] + ":00 the page says " + heading);
           }
+        });
+        test("UI-33", "The overview does not claim that every competition is from this term", () -> {
+          button("Overview").doClick();
+          check(hasLabel("All competitions") && !hasLabel("this term"), "Label does not match the number");
         });
       } finally {
         SwingUtilities.invokeAndWait(

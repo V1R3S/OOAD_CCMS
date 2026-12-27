@@ -390,7 +390,7 @@ public final class ArenaApp extends JFrame {
     JPanel metrics = panel(new GridLayout(1, 3, 17, 0), PAPER);
     metrics.add(
         metric(
-            "Competitions this term",
+            "All competitions",
             String.format("%02d", service.competitions().size()),
             "Find your way to compete"));
     metrics.add(
