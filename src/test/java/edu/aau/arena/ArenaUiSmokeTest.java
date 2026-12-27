@@ -737,6 +737,12 @@ public final class ArenaUiSmokeTest {
           for (Window window : Window.getWindows())
             check(!"arena-loading".equals(window.getName()) || !window.isVisible(), "Loading window stayed open");
         });
+        // Swing scrolls after the event that opened the page, so signing in is a separate event.
+        SwingUtilities.invokeAndWait(() -> { button("Sign out").doClick(); login("organizer1"); });
+        test("UI-36", "The overview opens at the top with the greeting visible", () -> {
+          JScrollPane scroll = find(app, JScrollPane.class, s -> s.getViewport().getView() instanceof JPanel);
+          check(scroll.getVerticalScrollBar().getValue() == 0, "Overview opens scrolled to " + scroll.getVerticalScrollBar().getValue());
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {
