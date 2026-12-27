@@ -519,8 +519,7 @@ public final class ArenaService {
         "Use match results for this tournament format.");
     require(registered(cid, tid), "Team is not registered.");
     require(
-        !requiresSubmission(c) || state.submissions().values().stream()
-            .anyMatch(s -> s.competitionId().equals(cid) && s.teamId().equals(tid)),
+        !missedSubmission(c, tid),
         "A submission is required before scoring.");
     CompetitionRules rules = CompetitionRules.forCompetition(c);
     rules.validate(a, b, pointsC);
@@ -574,14 +573,11 @@ public final class ArenaService {
             ? "Complete every bracket round before certifying results."
             : "Complete every league fixture before certifying results.");
       else if (requiresSubmission(c))
-        for (Registration r : entries)
-          require(
-              state.submissions().values().stream()
-                  .anyMatch(s -> s.competitionId().equals(cid) && s.teamId().equals(r.teamId())),
-              "Every registered team must submit before judging begins.");
+        requireSubmissions(c, entries);
     }
     if (c.phase() == Phase.JUDGING && c.tournamentFormat() == TournamentFormat.SCORE_BASED) {
       for (Registration r : entries) {
+        if (missedSubmission(c, r.teamId())) continue;
         List<Evaluation> scores = rawEvaluations(cid, r.teamId());
         require(
             !CompetitionRules.forCompetition(c).requiresAllJudges()
@@ -605,6 +601,24 @@ public final class ArenaService {
           state.competitions().put(cid, c.withPhase(next));
           return null;
         });
+  }
+
+  /** Before the deadline everybody must submit. After it, one submission is enough to start judging. */
+  private void requireSubmissions(Competition c, List<Registration> entries) {
+    if (now().isBefore(c.deadline()))
+      require(
+          entries.stream().noneMatch(r -> missedSubmission(c, r.teamId())),
+          "Every registered team must submit before judging begins.");
+    else
+      require(
+          entries.stream().anyMatch(r -> !missedSubmission(c, r.teamId())),
+          "No team submitted before the deadline.");
+  }
+
+  private boolean missedSubmission(Competition c, String tid) {
+    return requiresSubmission(c)
+        && state.submissions().values().stream()
+            .noneMatch(s -> s.competitionId().equals(c.id()) && s.teamId().equals(tid));
   }
 
   public void recordWinner(String matchId, String winnerId) {
@@ -700,6 +714,13 @@ public final class ArenaService {
       ranked.add(new Standing(rank, s.teamId(), s.team(), s.score(), s.detail()));
       previous = s;
     }
+    if (c.phase().submissionsClosed())
+      registrations(cid).stream()
+          .map(Registration::teamId)
+          .filter(tid -> missedSubmission(c, tid))
+          .map(tid -> Standing.withoutSubmission(tid, team(tid).name()))
+          .sorted(Comparator.comparing(Standing::team))
+          .forEach(ranked::add);
     return ranked;
   }
 
@@ -715,11 +736,11 @@ public final class ArenaService {
     }
     StringBuilder out = new StringBuilder("Rank,Team,Score,Details\r\n");
     for (Standing s : standings(cid))
-      out.append(s.rank())
+      out.append(s.ranked() ? s.rank() : "")
           .append(',')
           .append(csv(s.team()))
           .append(',')
-          .append(String.format(Locale.ROOT, "%.2f", s.score()))
+          .append(s.ranked() ? String.format(Locale.ROOT, "%.2f", s.score()) : "")
           .append(',')
           .append(csv(s.detail()))
           .append("\r\n");

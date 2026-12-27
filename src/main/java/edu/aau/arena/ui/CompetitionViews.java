@@ -248,9 +248,9 @@ final class CompetitionViews {
                 .map(
                     s ->
                         new Object[] {
-                          s.rank(),
+                          s.ranked() ? s.rank() : "—",
                           s.team(),
-                          String.format(Locale.ROOT, "%.2f", s.score()),
+                          s.ranked() ? String.format(Locale.ROOT, "%.2f", s.score()) : "—",
                           s.detail()
                         })
                 .toList()));

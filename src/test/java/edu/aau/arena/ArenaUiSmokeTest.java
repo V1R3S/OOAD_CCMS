@@ -8,7 +8,7 @@ import edu.aau.arena.ui.ArenaApp;
 import edu.aau.arena.ui.ArenaTheme;
 import java.awt.*;
 import java.nio.file.*;
-import java.time.Instant;
+import java.time.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -21,6 +21,14 @@ public final class ArenaUiSmokeTest {
   private static ArenaApp app;
   private static ArenaService service;
   private static int passed, failed;
+  /** Added to the real time, so a test can move past a deadline. */
+  private static Duration timeTravel = Duration.ZERO;
+
+  private static final Clock CLOCK = new Clock() {
+    @Override public ZoneId getZone() { return ZoneId.systemDefault(); }
+    @Override public Clock withZone(ZoneId zone) { return this; }
+    @Override public Instant instant() { return Instant.now().plus(timeTravel); }
+  };
   private static final List<String> results = new ArrayList<>();
 
   private static void check(boolean condition, String message) {
@@ -61,6 +69,31 @@ public final class ArenaUiSmokeTest {
         .setText("Campus@2026");
     button("Sign in  →").doClick();
     app.validate();
+  }
+
+  private static void as(String account) { service.login(account + "@campus.test", "Campus@2026"); }
+
+  /** Signs in through the form and opens a competition from the list. */
+  private static void visit(String account, String cid) {
+    button("Sign out").doClick(); login(account); button("Competitions").doClick(); openCompetition(cid);
+  }
+
+  /** Shows a tab of the open competition and returns its table. */
+  private static JTable tableIn(String tab) {
+    JTabbedPane tabs = find(app, JTabbedPane.class, t -> true); tabs.setSelectedIndex(tabs.indexOfTab(tab));
+    return find((Container) tabs.getSelectedComponent(), JTable.class, t -> true);
+  }
+
+  /** A started project event with alpha and warriors, due in one day. */
+  private static String startedProject(String title) {
+    as("organizer1");
+    String cid = service.createCompetition(title, "Prepared for a UI test.", Model.Format.PROJECT, 8, 4,
+        LocalDateTime.now(CLOCK).plusDays(1), java.util.Set.of("judge1")).id();
+    service.advance(cid);
+    as("student1"); service.register(cid, "alpha");
+    as("student3"); service.register(cid, "warriors");
+    as("organizer1"); service.advance(cid);
+    return cid;
   }
 
   private static long cards() {
@@ -147,7 +180,7 @@ public final class ArenaUiSmokeTest {
       throw new IllegalStateException("UI tests need a graphical Windows/macOS/Linux session.");
     Path root = Files.createTempDirectory(Path.of("build"), "ui-smoke-");
     try (Repository repository = new Repository(root.resolve("campus.bin"))) {
-      service = new ArenaService(repository, true);
+      service = new ArenaService(repository, true, CLOCK);
       SwingUtilities.invokeAndWait(
           () -> {
             app = new ArenaApp(service);
@@ -501,6 +534,24 @@ public final class ArenaUiSmokeTest {
           JScrollPane scroll = find(app, JScrollPane.class, s -> s.getViewport().getView() instanceof JPanel);
           check(scroll.getViewport().getView().getWidth() <= scroll.getViewport().getWidth(), "Workspace wider than viewport");
           check(cards() == 6, "Seeded competitions or new quiz league missing");
+        });
+        test("UI-23", "A team that missed the deadline is not offered for scoring and is listed last", () -> {
+          String cid = startedProject("UI Missed Deadline");
+          as("student1"); service.submit(cid, "alpha", "Project", "A complete project.", "https://example.com");
+          timeTravel = timeTravel.plusDays(2);
+          as("organizer1"); service.advance(cid);
+          visit("judge1", cid);
+          modal(() -> button("Evaluate a submission").doClick(), dialog -> {
+            check(find(dialog, JComboBox.class, c -> true).getItemCount() == 1, "Team without a submission offered");
+            find(dialog, JTextArea.class, a -> a.isEditable()).setText("Reviewed.");
+            find(dialog, JButton.class, b -> b.getText().equals("Save")).doClick();
+          });
+          as("organizer1"); service.advance(cid);
+          visit("student3", cid);
+          JTable board = tableIn("Leaderboard");
+          check(board.getRowCount() == 2 && board.getValueAt(1, 1).equals("Code Warriors"), "Missing team not last");
+          check(board.getValueAt(1, 0).equals("—") && board.getValueAt(1, 2).equals("—")
+              && board.getValueAt(1, 3).equals("No submission"), "Missing team shown with a rank or score");
         });
       } finally {
         SwingUtilities.invokeAndWait(

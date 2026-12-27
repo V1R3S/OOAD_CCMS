@@ -57,7 +57,12 @@ public final class Model {
     ACTIVE,
     JUDGING,
     PUBLISHED,
-    ARCHIVED
+    ARCHIVED;
+
+    /** True once judging has begun: from here on nobody can submit any more. */
+    public boolean submissionsClosed() {
+      return this == JUDGING || this == PUBLISHED || this == ARCHIVED;
+    }
   }
 
   public record User(String id, String name, String email, Role role, String password)
@@ -221,7 +226,14 @@ public final class Model {
     }
   }
 
-  public record Standing(int rank, String teamId, String team, double score, String detail) {}
+  /** One result row. Rank 0 means the team takes no place, because it never submitted. */
+  public record Standing(int rank, String teamId, String team, double score, String detail) {
+    public static Standing withoutSubmission(String teamId, String team) {
+      return new Standing(0, teamId, team, 0, "No submission");
+    }
+
+    public boolean ranked() { return rank > 0; }
+  }
 
   public record LeagueStanding(int rank, String teamId, String team, int played, int won,
       int drawn, int lost, int scored, int conceded, int points) {

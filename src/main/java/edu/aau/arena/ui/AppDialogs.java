@@ -268,9 +268,14 @@ final class AppDialogs {
 
   void evaluationDialog(Competition c) {
     List<Team> teams =
-        service.registrations(c.id()).stream().map(r -> service.team(r.teamId())).toList();
+        service.registrations(c.id()).stream()
+            .map(Registration::teamId)
+            .filter(tid -> !ArenaService.requiresSubmission(c)
+                || service.submissions(c.id()).stream().anyMatch(s -> s.teamId().equals(tid)))
+            .map(service::team)
+            .toList();
     if (teams.isEmpty())
-      throw new IllegalArgumentException("There are no registered teams to evaluate.");
+      throw new IllegalArgumentException("There are no teams to evaluate.");
     JComboBox<Team> team = new JComboBox<>(teams.toArray(Team[]::new));
     team.setRenderer(plainRenderer());
     boolean project = c.type() == CompetitionType.PROJECT;

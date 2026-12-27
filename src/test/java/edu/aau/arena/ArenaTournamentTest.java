@@ -66,8 +66,18 @@ public final class ArenaTournamentTest {
       login("organizer1"); service.advance(c.id());
       return c.id();
     }
+    /** The same data as seen by the application after the deadline of every test competition. */
+    ArenaService afterDeadline() throws Exception {
+      return new ArenaService(repository, false,
+          Clock.fixed(DEADLINE.plusHours(1).toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+    }
+    void submit(String cid, int team) {
+      login(CAPTAINS[team]);
+      service.submit(cid, TEAMS[team], "Project", "A complete project.", "https://example.com/project");
+    }
     public void close() throws Exception { repository.close(); }
   }
+  private static void as(ArenaService service, String user) { service.login(user + "@campus.test", "Campus@2026"); }
 
   public static void main(String[] args) throws Exception {
     passed = failed = 0; results.clear();
@@ -414,6 +424,35 @@ public final class ArenaTournamentTest {
         f.login("student9"); f.repository.close();
         rejects("no changes", () -> f.service.createTeam("Without the lock"));
         check(Files.readString(other).equals("being written"), "Temporary file touched without the lock");
+      }
+    });
+    test("AR-31", "Judging starts after the deadline and a team without a submission is listed last", () -> {
+      for (CompetitionType type : List.of(CompetitionType.PROJECT, CompetitionType.PROGRAMMING)) try (Fixture f = new Fixture()) {
+        String cid = f.start(type, TournamentFormat.SCORE_BASED, 3);
+        f.submit(cid, 0); f.submit(cid, 2);
+        f.login("organizer1"); rejects("every registered team", () -> f.service.advance(cid));
+        ArenaService late = f.afterDeadline();
+        as(late, "organizer1"); late.advance(cid);
+        rejects("evaluations", () -> late.advance(cid));
+        for (String judge : type == CompetitionType.PROJECT ? List.of("judge1", "judge2") : List.of("judge1")) {
+          as(late, judge); late.evaluate(cid, "alpha", 5, 5, 5, "Reviewed"); late.evaluate(cid, "innovators", 9, 5, 5, "Reviewed");
+          rejects("submission is required", () -> late.evaluate(cid, "warriors", 5, 5, 5, "Nothing to review"));
+        }
+        as(late, "organizer1"); late.advance(cid);
+        as(late, "student3"); List<Standing> rows = late.standings(cid);
+        check(rows.stream().map(Standing::teamId).toList().equals(List.of("innovators", "alpha", "warriors")), "Wrong order: " + rows);
+        check(rows.stream().map(Standing::ranked).toList().equals(List.of(true, true, false)), "Missing team was ranked");
+        check(rows.get(2).detail().equals("No submission"), "Missing team not explained");
+        check(late.standingsCsv(cid).endsWith("\r\n,\"Code Warriors\",,\"No submission\"\r\n"), "CSV disagrees: " + late.standingsCsv(cid));
+      }
+    });
+    test("AR-32", "Judging cannot start after the deadline when nobody submitted", () -> {
+      try (Fixture f = new Fixture()) {
+        String cid = f.start(CompetitionType.PROJECT, TournamentFormat.SCORE_BASED, 2);
+        ArenaService late = f.afterDeadline(); as(late, "organizer1");
+        rejects("no team submitted", () -> late.advance(cid));
+        check(late.competition(cid).phase() == Phase.ACTIVE, "Phase changed");
+        check(late.standings(cid).isEmpty(), "Teams listed before judging started");
       }
     });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
