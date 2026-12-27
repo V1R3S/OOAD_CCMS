@@ -637,6 +637,17 @@ public final class ArenaUiSmokeTest {
           modal(() -> button("Change captain").doClick(), dialog -> answer(dialog, "ok"));
           check(service.team("nova").captainId().equals("student10") && !hasButton("Change captain"), "Captaincy not transferred");
         });
+        test("UI-29", "A completely tied league names all joint champions", () -> {
+          as("organizer1");
+          String cid = service.createCompetition("UI Tied League", "Prepared for a UI test.", Model.CompetitionType.MATCH,
+              Model.TournamentFormat.ROUND_ROBIN, 8, 4, LocalDateTime.now(CLOCK).plusDays(1), java.util.Set.of("judge1"), 0).id();
+          service.advance(cid);
+          as("student1"); service.register(cid, "alpha"); as("student3"); service.register(cid, "warriors");
+          as("organizer1"); service.advance(cid);
+          as("judge1"); service.recordMatchScore(service.matches(cid).get(0).id(), 1, 1);
+          visit("organizer1", cid); tableIn("Results preview");
+          check(hasLabel("Joint champions: Code Warriors, Team Alpha"), "Joint champions not named");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

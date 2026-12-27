@@ -821,7 +821,7 @@ public final class ArenaApp extends JFrame {
         page(
             "The finish line",
             "Celebrate the results.",
-            "Official results. Ranking ties share a place; league ties follow the stated tie-break order.");
+            "Official results. Teams with equal results share a place.");
     List<Competition> list =
         service.competitions().stream()
             .filter(c -> c.phase().resultsVisible())

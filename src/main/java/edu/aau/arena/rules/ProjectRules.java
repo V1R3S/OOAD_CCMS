@@ -8,7 +8,7 @@ final class ProjectRules implements CompetitionRules {
   public boolean requiresAllJudges() { return true; }
   public String explanation() {
     return "Project showcase · Innovation 40% + execution 35% + presentation 25%. All assigned"
-        + " judges score every team. Equal averages share a rank.";
+        + " judges score every submission. Equal averages share a rank.";
   }
 
   public void validate(int a, int b, int c) {

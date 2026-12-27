@@ -292,11 +292,12 @@ public final class ArenaTournamentTest {
           new Match("4", "L", 4, "b", "z", null).result(7, 7));
       check(rules.table(List.of("a", "b", "x", "y", "z"), wins, t -> t).get(0).teamId().equals("a"), "Wins tie-break failed");
     });
-    test("AR-18", "Completely tied league results use case-insensitive names then stable IDs", () -> {
+    test("AR-18", "Completely tied league teams share the rank and are listed by name then stable ID", () -> {
       List<Match> draw = List.of(new Match("1", "L", 1, "a", "b", null).result(0, 0));
       RoundRobinRules rules = new RoundRobinRules();
       check(rules.table(List.of("b", "a"), draw, t -> t.equals("a") ? "Zebra" : "alpha").get(0).teamId().equals("b"), "Name tie-break failed");
       check(rules.table(List.of("b", "a"), draw, t -> "Same").get(0).teamId().equals("a"), "ID tie-break failed");
+      check(rules.table(List.of("b", "a"), draw, t -> t).stream().allMatch(s -> s.rank() == 1), "Tied teams do not share the rank");
     });
     test("AR-19", "League cannot certify early and completed fixtures publish and export full statistics", () -> {
       try (Fixture f = new Fixture()) {
@@ -651,6 +652,19 @@ public final class ArenaTournamentTest {
         rejects("deleted", () -> f.service.requestToJoin("nova"));
         check(new ArenaService(f.repository, false, CLOCK) != null && f.repository.load().teams().get("nova").closed(), "Deletion not on disk");
       }
+    });
+    test("AR-45", "A tied league has joint champions and a tie below them shares its rank", () -> {
+      try (Fixture f = new Fixture()) {
+        f.login("judge3"); for (Match m : f.service.matches("league")) f.service.recordMatchScore(m.id(), 1, 1);
+        f.login("organizer1"); List<Standing> rows = f.service.standings("league");
+        check(rows.stream().allMatch(s -> s.rank() == 1 && s.detail().startsWith("Joint champion · ")), "Not joint champions: " + rows);
+        check(f.service.standingsCsv("league").lines().skip(1).allMatch(l -> l.startsWith("1,")), "CSV ranks differ");
+      }
+      List<Match> matches = List.of(new Match("1", "L", 1, "a", "b", null).result(2, 0),
+          new Match("2", "L", 2, "a", "c", null).result(2, 0), new Match("3", "L", 3, "b", "c", null).result(1, 1));
+      List<Standing> rows = new RoundRobinRules().standings(List.of("c", "b", "a"), matches, t -> t);
+      check(rows.stream().map(Standing::rank).toList().equals(List.of(1, 2, 2)), "Wrong ranks: " + rows);
+      check(rows.get(0).detail().startsWith("Champion · ") && !rows.get(1).detail().contains("hampion"), "Wrong champion label");
     });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";

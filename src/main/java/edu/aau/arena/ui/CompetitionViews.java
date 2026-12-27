@@ -240,7 +240,9 @@ final class CompetitionViews {
           service.leagueStandings(c.id()).stream().map(s -> new Object[] {s.rank(), s.team(), s.played(),
               s.won(), s.drawn(), s.lost(), s.scored(), s.conceded(), s.difference(), s.points()}).toList()));
       boolean complete = TournamentRules.forFormat(c.tournamentFormat()).matchesComplete(service.matches(c.id()));
-      p.add(wrappedLabel(complete && !rows.isEmpty() ? "Champion: " + rows.get(0).team()
+      List<String> champions = rows.stream().filter(s -> s.rank() == 1).map(Standing::team).toList();
+      p.add(wrappedLabel(complete && !rows.isEmpty()
+          ? (champions.size() > 1 ? "Joint champions: " : "Champion: ") + String.join(", ", champions)
           : "Provisional league table — all fixtures must finish to determine the champion.", 13, GREEN, true), BorderLayout.NORTH);
     } else p.add(
         table(
