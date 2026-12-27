@@ -765,6 +765,17 @@ public final class ArenaTournamentTest {
       check(rows.stream().map(Standing::teamId).toList().equals(List.of("d", "a", "c", "b")), "Wrong order: " + rows);
       check(rows.stream().map(Standing::rank).toList().equals(List.of(1, 2, 2, 4)), "Wrong ranks: " + rows);
     });
+    test("AR-52", "The service works on any storage and rolls back when it fails", () -> {
+      InMemoryStorage storage = new InMemoryStorage();
+      ArenaService service = new ArenaService(storage, true, CLOCK); as(service, "student9");
+      int teams = service.teams().size(); storage.broken = true;
+      rejects("no changes", () -> service.createTeam("Never saved"));
+      rejects("no changes", () -> service.deleteTeam("nova"));
+      check(service.teams().size() == teams && storage.load().teams().size() == teams, "Failed change left traces");
+      storage.broken = false; service.createTeam("Saved in memory");
+      ArenaService restarted = new ArenaService(storage, false, CLOCK); as(restarted, "student9");
+      check(restarted.teams().size() == teams + 1, "Change lost after a restart");
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);

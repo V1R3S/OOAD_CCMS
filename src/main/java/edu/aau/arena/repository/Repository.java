@@ -7,7 +7,7 @@ import java.nio.channels.*;
 import java.nio.file.*;
 
 /** Single-process local repository with filtered reads and atomic replacement. */
-public final class Repository implements AutoCloseable {
+public final class Repository implements Storage, AutoCloseable {
   private final Path file;
   private final FileChannel channel;
   private final FileLock lock;
@@ -28,6 +28,7 @@ public final class Repository implements AutoCloseable {
     }
   }
 
+  @Override
   public State load() throws IOException {
     if (!Files.exists(file)) return null;
     if (Files.size(file) > 20_000_000)
@@ -60,6 +61,16 @@ public final class Repository implements AutoCloseable {
     }
   }
 
+  @Override
+  public State copy(State state) throws IOException {
+    try {
+      return decode(encode(state));
+    } catch (ClassNotFoundException e) {
+      throw new IOException("Snapshot cannot be reloaded.", e);
+    }
+  }
+
+  @Override
   public void save(State state) throws IOException {
     if (!channel.isOpen() || !lock.isValid()) throw new IOException("Repository is closed.");
     byte[] bytes = encode(state);

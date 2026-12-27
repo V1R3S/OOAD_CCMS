@@ -3,7 +3,7 @@ package edu.aau.arena.service;
 import static edu.aau.ccms.Model.*;
 
 import edu.aau.arena.model.UserSummary;
-import edu.aau.arena.repository.Repository;
+import edu.aau.arena.repository.Storage;
 import edu.aau.arena.rules.CompetitionRules;
 import edu.aau.arena.rules.TournamentRules;
 import edu.aau.arena.rules.RoundRobinRules;
@@ -19,25 +19,25 @@ import java.util.stream.*;
 /** Application facade: authorization, invariants, workflow, and durable transactions. */
 public final class ArenaService {
   private State state;
-  private final Repository repository;
+  private final Storage storage;
   private final Clock clock;
   private String session;
 
-  public ArenaService(Repository repository, boolean demo) throws IOException {
-    this(repository, demo, Clock.systemDefaultZone());
+  public ArenaService(Storage storage, boolean demo) throws IOException {
+    this(storage, demo, Clock.systemDefaultZone());
   }
 
-  public ArenaService(Repository repository, boolean demo, Clock clock) throws IOException {
-    this.repository = repository;
+  public ArenaService(Storage storage, boolean demo, Clock clock) throws IOException {
+    this.storage = storage;
     this.clock = clock;
-    state = repository.load();
+    state = storage.load();
     boolean changed = state == null;
     if (state == null) state = new State();
     if (demo && needsFirstAdministrator()) {
       DemoData.populate(state, now());
       changed = true;
     }
-    if (changed) repository.save(state);
+    if (changed) storage.save(state);
   }
 
   /** The time every rule uses. The screens ask for it too, so both always agree. */
@@ -233,9 +233,9 @@ public final class ArenaService {
   }
 
   private <T> T change(String action, Supplier<T> operation) {
-    byte[] backup;
+    State backup;
     try {
-      backup = Repository.encode(state);
+      backup = storage.copy(state);
     } catch (IOException e) {
       throw new IllegalStateException("Cannot prepare a safe update.", e);
     }
@@ -243,14 +243,10 @@ public final class ArenaService {
       T result = operation.get();
       state.audit().add(new Audit(now(), currentUser().name(), action));
       if (state.audit().size() > 2000) state.audit().remove(0);
-      repository.save(state);
+      storage.save(state);
       return result;
     } catch (Exception failure) {
-      try {
-        state = Repository.decode(backup);
-      } catch (Exception restore) {
-        throw new IllegalStateException("Cannot restore the in-memory transaction.", restore);
-      }
+      state = backup;
       if (failure instanceof RuntimeException runtime) throw runtime;
       throw new IllegalStateException(
           "The update could not be saved; no changes were applied.", failure);
