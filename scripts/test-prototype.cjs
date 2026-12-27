@@ -15,7 +15,7 @@ async function main() {
   const verify=(condition,message)=>{assert(condition,message);checks++;};
   const shot=async name=>{if(capture){
     await page.evaluate(()=>document.querySelector('#toast').classList.remove('visible'));
-    await page.screenshot({path:path.join(root,'reports/assets/prototype',name),fullPage:name==='06-league.png'});
+    await page.screenshot({path:path.join(root,'report/assets/prototype',name),fullPage:name==='06-league.png'});
   }};
   const go=async hash=>{await page.goto(pathToFileURL(path.join(root,'prototype/index.html')).href+hash);};
   const role=async name=>{await page.selectOption('#role',name);};

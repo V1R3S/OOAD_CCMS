@@ -4,7 +4,7 @@ from html import escape
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'reports/assets/wireframes'
+OUT = ROOT / 'report/assets/wireframes'
 OUT.mkdir(parents=True, exist_ok=True)
 FONT = Path('C:/Windows/Fonts/segoeui.ttf')
 FALLBACK = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
