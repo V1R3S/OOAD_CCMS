@@ -388,6 +388,23 @@ public final class ArenaService {
         });
   }
 
+  /** The only rule that may change after the draft, and only in the teams' favour. */
+  public void extendDeadline(String cid, LocalDateTime deadline) {
+    Competition c = competition(cid);
+    manager(c);
+    require(
+        c.phase() == Phase.REGISTRATION || c.phase() == Phase.ACTIVE,
+        "The deadline can be extended only during registration or while the competition is active.");
+    require(deadline != null && deadline.isAfter(now()), "The new deadline must be in the future.");
+    require(deadline.isAfter(c.deadline()), "The new deadline must be later than the current one.");
+    change(
+        "Extended deadline of " + c.title() + ": " + c.deadline() + " → " + deadline,
+        () -> {
+          state.competitions().put(cid, c.withDeadline(deadline));
+          return null;
+        });
+  }
+
   private Competition validatedCompetition(
       String cid,
       String title,
@@ -565,7 +582,9 @@ public final class ArenaService {
       if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
         require(entries.size() <= 16, "Match tournaments support 2–16 teams.");
       else if (requiresSubmission(c))
-        require(now().isBefore(c.deadline()), "The submission deadline has passed.");
+        require(
+            now().isBefore(c.deadline()),
+            "The submission deadline has passed. Extend it before starting.");
     }
     if (c.phase() == Phase.ACTIVE) {
       if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
@@ -612,7 +631,7 @@ public final class ArenaService {
     else
       require(
           entries.stream().anyMatch(r -> !missedSubmission(c, r.teamId())),
-          "No team submitted before the deadline.");
+          "No team submitted before the deadline. Extend the deadline to continue.");
   }
 
   private boolean missedSubmission(Competition c, String tid) {

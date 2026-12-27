@@ -455,6 +455,38 @@ public final class ArenaTournamentTest {
         check(late.standings(cid).isEmpty(), "Teams listed before judging started");
       }
     });
+    test("AR-33", "Extending the deadline reopens a registration that ran out of time", () -> {
+      try (Fixture f = new Fixture()) {
+        String cid = f.create(CompetitionType.PROJECT, TournamentFormat.SCORE_BASED).id();
+        rejects("registration", () -> f.service.extendDeadline(cid, DEADLINE.plusDays(1)));
+        f.service.advance(cid); f.login("student1"); f.service.register(cid, "alpha");
+        f.login("organizer1");
+        rejects("later", () -> f.service.extendDeadline(cid, DEADLINE));
+        rejects("later", () -> f.service.extendDeadline(cid, DEADLINE.minusMinutes(1)));
+        ArenaService late = f.afterDeadline();
+        as(late, "student3"); rejects("deadline has passed", () -> late.register(cid, "warriors"));
+        rejects("owning organizer", () -> late.extendDeadline(cid, DEADLINE.plusDays(1)));
+        as(late, "organizer2"); rejects("owning organizer", () -> late.extendDeadline(cid, DEADLINE.plusDays(1)));
+        as(late, "organizer1");
+        rejects("future", () -> late.extendDeadline(cid, null));
+        rejects("future", () -> late.extendDeadline(cid, DEADLINE.plusMinutes(30)));
+        late.extendDeadline(cid, DEADLINE.plusDays(1));
+        check(late.audit().get(late.audit().size() - 1).action().startsWith("Extended deadline"), "Not in the audit log");
+        as(late, "student3"); late.register(cid, "warriors");
+        as(late, "organizer1"); late.advance(cid);
+        check(late.competition(cid).phase() == Phase.ACTIVE, "Competition did not start");
+        check(f.repository.load().competitions().get(cid).deadline().equals(DEADLINE.plusDays(1)), "Deadline not on disk");
+      }
+    });
+    test("AR-34", "An administrator can extend an active competition so a late team can submit", () -> {
+      try (Fixture f = new Fixture()) {
+        String cid = f.start(CompetitionType.PROGRAMMING, TournamentFormat.SCORE_BASED, 2);
+        ArenaService late = f.afterDeadline(); as(late, "admin"); late.extendDeadline(cid, DEADLINE.plusDays(1));
+        for (int i = 0; i < 2; i++) { as(late, CAPTAINS[i]); late.submit(cid, TEAMS[i], "Project", "Done", "https://example.com"); }
+        as(late, "admin"); late.advance(cid);
+        rejects("registration", () -> late.extendDeadline(cid, DEADLINE.plusDays(2)));
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);

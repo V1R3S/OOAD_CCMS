@@ -200,6 +200,39 @@ final class AppDialogs {
         });
   }
 
+  void deadlineDialog(Competition c) {
+    LocalDateTime now = LocalDateTime.now().withSecond(0).withNano(0);
+    JSpinner deadline = dateTime((c.deadline().isAfter(now) ? c.deadline() : now).plusDays(7));
+    deadline.setName("new-deadline");
+    JPanel p = form();
+    row(p, 0, "Current deadline", label(c.deadline().format(ArenaApp.DATE), 13, MUTED, false));
+    row(p, 1, "New deadline", deadline);
+    dialog(
+        "Extend deadline",
+        p,
+        () -> {
+          service.extendDeadline(c.id(), dateTime(deadline));
+          app.showCompetition(c.id());
+        });
+  }
+
+  private static JSpinner dateTime(LocalDateTime value) {
+    JSpinner spinner = new JSpinner(new SpinnerDateModel());
+    spinner.setEditor(new JSpinner.DateEditor(spinner, "dd MMM yyyy  HH:mm"));
+    spinner.setValue(Date.from(value.atZone(ZoneId.systemDefault()).toInstant()));
+    return spinner;
+  }
+
+  /** Reads the spinner, including text the user typed but did not confirm with Enter. */
+  private static LocalDateTime dateTime(JSpinner spinner) {
+    try {
+      spinner.commitEdit();
+    } catch (java.text.ParseException e) {
+      throw new IllegalArgumentException("Enter the deadline as day, month, year and time.");
+    }
+    return LocalDateTime.ofInstant(((Date) spinner.getValue()).toInstant(), ZoneId.systemDefault());
+  }
+
   private List<Team> captainTeams() {
     return service.teams().stream()
         .filter(t -> t.captainId().equals(service.currentUser().id()))

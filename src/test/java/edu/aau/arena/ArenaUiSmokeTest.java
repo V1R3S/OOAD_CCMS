@@ -553,6 +553,19 @@ public final class ArenaUiSmokeTest {
           check(board.getValueAt(1, 0).equals("—") && board.getValueAt(1, 2).equals("—")
               && board.getValueAt(1, 3).equals("No submission"), "Missing team shown with a rank or score");
         });
+        test("UI-24", "The organizer extends a passed deadline from the competition page", () -> {
+          String cid = startedProject("UI Extended Deadline");
+          timeTravel = timeTravel.plusDays(2);
+          LocalDateTime later = LocalDateTime.now(CLOCK).plusDays(3).withSecond(0).withNano(0);
+          visit("organizer1", cid);
+          modal(() -> button("Extend deadline").doClick(), dialog -> {
+            find(dialog, JSpinner.class, s -> "new-deadline".equals(s.getName()))
+                .setValue(java.util.Date.from(later.atZone(ZoneId.systemDefault()).toInstant()));
+            find(dialog, JButton.class, b -> b.getText().equals("Save")).doClick();
+          });
+          check(service.competition(cid).deadline().equals(later), "Deadline is " + service.competition(cid).deadline());
+          visit("student1", cid); check(!hasButton("Extend deadline"), "Student can extend the deadline");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

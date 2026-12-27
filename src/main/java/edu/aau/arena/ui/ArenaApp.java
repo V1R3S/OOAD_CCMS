@@ -32,7 +32,7 @@ public final class ArenaApp extends JFrame {
   private String currentCompetitionId;
   private String activePage = "Overview";
   private final Map<String, JButton> navigation = new LinkedHashMap<>();
-  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy · HH:mm");
+  static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy · HH:mm");
 
   public ArenaApp(ArenaService service) {
     super("Arena · Competition Management");
@@ -538,6 +538,9 @@ public final class ArenaApp extends JFrame {
                   }
                 },
                 true));
+      if (c.phase() == Phase.REGISTRATION
+          || (c.phase() == Phase.ACTIVE && ArenaService.requiresSubmission(c)))
+        actions.add(button("Extend deadline", () -> dialogs.deadlineDialog(c), false));
     }
     if (service.currentUser().role() == Role.STUDENT) {
       if (c.phase() == Phase.REGISTRATION) {

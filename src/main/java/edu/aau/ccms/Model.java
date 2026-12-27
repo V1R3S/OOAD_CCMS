@@ -130,21 +130,13 @@ public final class Model {
           capacity, teamSize, deadline, judgeIds, type, tournamentFormat, quizMaxPoints);
     }
 
-    public Competition withPhase(Phase next) {
-      return new Competition(
-          id,
-          title,
-          description,
-          format,
-          next,
-          organizerId,
-          capacity,
-          teamSize,
-          deadline,
-          judgeIds,
-          type,
-          tournamentFormat,
-          quizMaxPoints);
+    public Competition withPhase(Phase next) { return with(next, deadline); }
+
+    public Competition withDeadline(LocalDateTime later) { return with(phase, later); }
+
+    private Competition with(Phase phase, LocalDateTime deadline) {
+      return new Competition(id, title, description, format, phase, organizerId, capacity, teamSize,
+          deadline, judgeIds, type, tournamentFormat, quizMaxPoints);
     }
 
     @Override
