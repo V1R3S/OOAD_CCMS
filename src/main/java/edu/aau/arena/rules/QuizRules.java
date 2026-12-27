@@ -17,11 +17,12 @@ final class QuizRules implements CompetitionRules {
 
   public boolean requiresSubmission() { return false; }
 
-  public void validate(int a, int b, int c) {
-    CompetitionRules.range(a, maximum, "Quiz points");
-    if (b != 0 || c != 0) throw new IllegalArgumentException("Quiz scoring uses only awarded points.");
+  public void validate(int points, int unusedB, int unusedC) {
+    CompetitionRules.range(points, maximum, "Quiz points");
+    if (unusedB != 0 || unusedC != 0) throw new IllegalArgumentException("Quiz scoring uses only awarded points.");
   }
 
-  public double score(Evaluation evaluation) { return evaluation.a(); }
+  public double score(Evaluation evaluation) { return evaluation.quizPoints(); }
+  public String summary(Evaluation evaluation) { return evaluation.quizPoints() + " / " + maximum + " points"; }
   public String detail(List<Evaluation> evaluations) { return "Points / " + maximum; }
 }

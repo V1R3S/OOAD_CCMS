@@ -743,6 +743,12 @@ public final class ArenaUiSmokeTest {
           JScrollPane scroll = find(app, JScrollPane.class, s -> s.getViewport().getView() instanceof JPanel);
           check(scroll.getVerticalScrollBar().getValue() == 0, "Overview opens scrolled to " + scroll.getVerticalScrollBar().getValue());
         });
+        test("UI-37", "Reviews name each score instead of showing A / B / C", () -> {
+          visit("organizer1", "programming");
+          JTable reviews = tableIn("Reviews");
+          check(reviews.getColumnName(2).equals("Scores"), "Unclear column " + reviews.getColumnName(2));
+          check(reviews.getValueAt(0, 2).equals("8 solved · 180 min · 2 wrong"), "Unclear scores: " + reviews.getValueAt(0, 2));
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

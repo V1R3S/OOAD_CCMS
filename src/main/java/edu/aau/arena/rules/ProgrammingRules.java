@@ -11,20 +11,24 @@ final class ProgrammingRules implements CompetitionRules {
         + " result. No code is executed.";
   }
 
-  public void validate(int a, int b, int c) {
-    CompetitionRules.range(a, 10, "Problems solved");
-    CompetitionRules.range(b, 300, "Elapsed minutes");
-    CompetitionRules.range(c, 100, "Wrong attempts");
+  public void validate(int solved, int minutes, int wrongAttempts) {
+    CompetitionRules.range(solved, 10, "Problems solved");
+    CompetitionRules.range(minutes, 300, "Elapsed minutes");
+    CompetitionRules.range(wrongAttempts, 100, "Wrong attempts");
   }
 
   public double score(Evaluation e) {
-    return e.a();
+    return e.problemsSolved();
+  }
+
+  public String summary(Evaluation e) {
+    return e.problemsSolved() + " solved · " + e.elapsedMinutes() + " min · " + e.wrongAttempts() + " wrong";
   }
 
   @Override
   public int tieBreak(List<Evaluation> values) {
     Evaluation e = values.get(0);
-    return e.b() + 20 * e.c();
+    return e.elapsedMinutes() + 20 * e.wrongAttempts();
   }
 
   public String detail(List<Evaluation> values) {

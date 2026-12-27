@@ -710,14 +710,14 @@ public final class ArenaApp extends JFrame {
       tabs.addTab(
           "Reviews",
           table(
-              new String[] {"Team", "Judge", c.type() == CompetitionType.QUIZ ? "Points" : "A / B / C", "Feedback"},
+              new String[] {"Team", "Judge", "Scores", "Feedback"},
               service.evaluations(cid).stream()
                   .map(
                       e ->
                           new Object[] {
                             service.team(e.teamId()).name(),
                             service.userName(e.judgeId()),
-                            c.type() == CompetitionType.QUIZ ? e.a() : e.a() + " / " + e.b() + " / " + e.c(),
+                            CompetitionRules.forCompetition(c).summary(e),
                             e.feedback()
                           })
                   .toList()));

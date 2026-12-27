@@ -134,7 +134,7 @@ final class UiComponents {
       TableColumn column = t.getColumnModel().getColumn(i);
       String name = columns[i];
       boolean identity = Set.of("Team", "Name", "Home", "Away", "Captain", "Judge", "Who").contains(name);
-      boolean description = Set.of("Details", "Feedback", "Action", "Project", "Email").contains(name);
+      boolean description = Set.of("Details", "Feedback", "Scores", "Action", "Project", "Email").contains(name);
       column.setMinWidth(identity ? 160 : description ? 180 : 55);
       column.setPreferredWidth(identity ? 200 : description ? 300 : 85);
     }

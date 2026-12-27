@@ -19,6 +19,9 @@ public interface CompetitionRules {
 
   String detail(List<Evaluation> evaluations);
 
+  /** One review in words, for example "8 solved · 180 min · 2 wrong". */
+  String summary(Evaluation evaluation);
+
   /** Decides between equal scores, the lower value wins. By default nothing does and teams share the rank. */
   default int tieBreak(List<Evaluation> evaluations) { return 0; }
 

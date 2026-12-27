@@ -245,7 +245,10 @@ public final class Model {
       LocalDateTime submittedAt)
       implements Serializable {}
 
-  /** Project: a,b,c are rubric scores. Programming: solved, elapsed, wrong attempts. Quiz: a is points; b,c are zero. */
+  /**
+   * The stored names a, b and c must stay, because old files contain them. What they mean depends on the
+   * competition type, so use the named accessors.
+   */
   public record Evaluation(
       String id,
       String competitionId,
@@ -255,7 +258,20 @@ public final class Model {
       int b,
       int c,
       String feedback)
-      implements Serializable {}
+      implements Serializable {
+    // Project
+    public int innovation() { return a; }
+    public int execution() { return b; }
+    public int presentation() { return c; }
+
+    // Programming
+    public int problemsSolved() { return a; }
+    public int elapsedMinutes() { return b; }
+    public int wrongAttempts() { return c; }
+
+    // Quiz
+    public int quizPoints() { return a; }
+  }
 
   public record Match(
       String id,

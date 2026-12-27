@@ -336,6 +336,7 @@ final class AppDialogs {
                   .filter(
                       e -> e.teamId().equals(tid) && e.judgeId().equals(service.currentUser().id()))
                   .findFirst();
+          // The three controls are the stored values in order. Their labels depend on the type.
           a.setValue(old.map(Evaluation::a).orElse(0));
           b.setValue(old.map(Evaluation::b).orElse(0));
           third.setValue(old.map(Evaluation::c).orElse(0));
