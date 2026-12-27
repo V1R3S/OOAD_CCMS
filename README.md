@@ -119,7 +119,7 @@ Not checked yet: running on JDK 17 itself (the code is compiled for 17), on macO
 
 The submitted version is tagged `v1.0-coursework`. The report and slides in `report/` and `pptx/` describe that version. [DOCUMENT-FIXES.md](DOCUMENT-FIXES.md) lists their known mistakes and what has changed since.
 
-> **To be filled in by Khaled:** _what I worked on after the coursework, in my own words._
+After the coursework, Khaled Alkhawaldeh led the improvement of the app: the goals, the list of faults to fix, the rules for the work (a failing test before every fix, old save files must keep loading, no new runtime libraries) and the final decisions. The code for it was written with an AI assistant, as described below.
 
 ### Use of AI
 
