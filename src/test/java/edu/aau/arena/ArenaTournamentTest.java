@@ -318,13 +318,12 @@ public final class ArenaTournamentTest {
         int audit = f.service.audit().size(); f.login("judge1");
         Match m = f.service.matches(cid).stream().filter(x -> !x.decided()).findFirst().orElseThrow();
         byte[] original = Files.readAllBytes(f.file); Path blocker = Path.of(f.file + ".tmp");
-        Files.writeString(blocker, "Existing recovery file must be preserved");
+        Files.createDirectory(blocker); Files.writeString(blocker.resolve("block"), "Prevent file replacement");
         rejects("no changes", () -> f.service.recordMatchScore(m.id(), 20, 19));
         check(Arrays.equals(original, Files.readAllBytes(f.file)), "Failed save changed disk");
         check(f.service.matches(cid).size() == 2 && f.service.matches(cid).stream().filter(x -> !x.decided()).count() == 1, "Failed result leaked");
         f.login("organizer1"); check(f.service.audit().size() == audit, "Failed audit leaked");
-        check(Files.readString(blocker).startsWith("Existing"), "Recovery file overwritten");
-        Files.delete(blocker); f.login("judge1"); f.service.recordMatchScore(m.id(), 20, 19);
+        Files.delete(blocker.resolve("block")); Files.delete(blocker); f.login("judge1"); f.service.recordMatchScore(m.id(), 20, 19);
         check(f.service.matches(cid).size() == 3, "Retry did not generate final");
       }
     });
@@ -399,6 +398,22 @@ public final class ArenaTournamentTest {
         f.login("organizer1"); f.service.advance(cid); f.service.advance(cid); f.service.advance(cid);
         rejects("archived", () -> f.service.advance(cid));
         f.login("judge1"); rejects("active", () -> f.service.recordMatchScore(m.id(), 0, 0));
+      }
+    });
+    test("AR-29", "Leftover temporary file from a crash does not block later saves", () -> {
+      try (Fixture f = new Fixture()) {
+        Path leftover = Path.of(f.file + ".tmp"); Files.writeString(leftover, "half-written");
+        f.login("student9"); f.service.createTeam("After the crash");
+        check(Files.notExists(leftover), "Temporary file left behind");
+        check(f.repository.load().teams().values().stream().anyMatch(t -> t.name().equals("After the crash")), "Team not on disk");
+      }
+    });
+    test("AR-30", "Closed repository never removes another process's temporary file", () -> {
+      try (Fixture f = new Fixture()) {
+        Path other = Path.of(f.file + ".tmp"); Files.writeString(other, "being written");
+        f.login("student9"); f.repository.close();
+        rejects("no changes", () -> f.service.createTeam("Without the lock"));
+        check(Files.readString(other).equals("being written"), "Temporary file touched without the lock");
       }
     });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");

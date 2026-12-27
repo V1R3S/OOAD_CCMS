@@ -74,6 +74,7 @@ public final class Repository implements AutoCloseable {
     Path temporary = Path.of(file + ".tmp");
     boolean created = false;
     try {
+      removeLeftover(temporary);
       try (FileChannel output =
           FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
         created = true;
@@ -96,6 +97,14 @@ public final class Repository implements AutoCloseable {
         }
       throw failure;
     }
+  }
+
+  /**
+   * A crash during save leaves an unfinished temporary file. This process holds the lock, so no other
+   * Arena can be writing it. Links and directories are not ours and still make the save fail.
+   */
+  private static void removeLeftover(Path temporary) throws IOException {
+    if (Files.isRegularFile(temporary, LinkOption.NOFOLLOW_LINKS)) Files.delete(temporary);
   }
 
   @Override
