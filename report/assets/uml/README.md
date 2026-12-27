@@ -17,15 +17,15 @@ These editable SVGs preserve the team-supplied diagram style and have been updat
 | 04_competition_activity | Score ranking, knockout and round-robin workflows |
 | 05_conceptual_domain | Analysis class model of competition concepts |
 | 06_software_architecture | UI, application service, policies and persistence |
-| 07_strategy_class | Independent scoring and tournament interfaces |
-| 08_design_class | All 37 named production Java types, including records and enums |
+| 07_strategy_class | Rules for scored events and rules for match events |
+| 08_design_class | All 47 named production Java types, including records and enums, without two private helper records |
 | 08a_application_classes | Readable application, UI and persistence details |
 | 08b_record_classes | Readable persisted records and relationships |
 | 09_package_dependencies | Actual Java package dependencies |
 
 The Design Class Diagram includes every named production type, with selected real fields and methods. It is not a list of every method, anonymous Swing adapter, or JDK class. Record components are private final fields with public generated accessors. Relationships between persisted records resolve IDs rather than recursive Java object references. The compatibility namespace remains `edu.aau.ccms.Model` so old snapshots can load.
 
-`python scripts/generate-design-class-diagram.py` checks the 37-name inventory against Java sources and regenerates the strategy and design sheets. The other SVGs are directly editable. After changing SVGs, run:
+`python scripts/generate-design-class-diagram.py` checks this inventory against Java sources and regenerates the strategy and design sheets. The other SVGs are directly editable. After changing SVGs, run:
 
 ```text
 node scripts/render-uml.cjs --font "path/to/DejaVuSans.ttf" --browser "path/to/browser"

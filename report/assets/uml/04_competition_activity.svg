@@ -19,7 +19,7 @@
 <text x="1980" y="590" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#862C4C" text-anchor="middle">[Round robin]</text>
 <rect x="75" y="635" width="690" height="125" rx="18" fill="#EAF5F1" stroke="#243043" stroke-width="2"/>
 <text x="420.0" y="669" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="middle">Start Active</text>
-<text x="420.0" y="700" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="middle">Project / programming: receive all submissions</text>
+<text x="420.0" y="700" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="middle">Project / programming: submit until the deadline</text>
 <text x="420.0" y="731" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="middle">Quiz: questions administered outside Arena</text>
 <rect x="855" y="635" width="690" height="125" rx="18" fill="#EAF5F1" stroke="#243043" stroke-width="2"/>
 <text x="1200.0" y="669" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="middle">Start Active</text>
@@ -55,5 +55,5 @@
 <polyline points="1980,970 1980,1080 1200,1080" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
 <polyline points="1200,1235 1200,1300" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
 <circle cx="1200" cy="1318" r="18" fill="white" stroke="#243043" stroke-width="3"/><circle cx="1200" cy="1318" r="11" fill="#243043"/>
-<text x="75" y="1365" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">Project and programming support ranking only. Quiz supports all three formats. General matches support knockout and round robin.</text>
+<text x="75" y="1365" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">Project and programming support ranking only. Quiz supports all three formats. General matches support knockout and round robin. An event can be cancelled at any step before publication.</text>
 </svg>

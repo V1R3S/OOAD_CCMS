@@ -1,117 +1,223 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2400px" height="1660px" viewBox="0 0 2400 1660">
+<svg xmlns="http://www.w3.org/2000/svg" width="2400px" height="2560px" viewBox="0 0 2400 2560">
 <defs><marker id="arrow" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M2 2 L12 7 L2 12" fill="none" stroke="#243043" stroke-width="1.5"/></marker><marker id="triangle" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M2 2 L14 8 L2 14 Z" fill="white" stroke="#243043" stroke-width="1.5"/></marker></defs>
-<rect width="2400" height="1660" fill="white"/><rect width="2400" height="11" fill="#862C4C"/>
+<rect width="2400" height="2560" fill="white"/><rect width="2400" height="11" fill="#862C4C"/>
 <text x="75" y="64" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#5D6877" text-anchor="start">ARENA / AL AIN UNIVERSITY / SYSTEM DESIGN</text>
 <text x="75" y="130" font-family="DejaVu Sans, sans-serif" font-size="42" font-weight="700" fill="#243043" text-anchor="start">Design Class Diagram · Application and UI</text>
 <polyline points="75,164 2325,164" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<polyline points="75,1585 2325,1585" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="75" y="1620" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#5D6877" text-anchor="start">AAU · OBJECT-ORIENTED ANALYSIS &amp; DESIGN · UNITED ARAB EMIRATES</text>
-<g data-class="ArenaApp"><rect x="60" y="220" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="221" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="427.5" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="427.5" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaApp</text>
-<polyline points="60,294 795,294" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="78" y="325" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
-<polyline points="60,344 795,344" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="78" y="374" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ main(args): void</text>
-<text x="78" y="403" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ showCompetition(cid): void</text>
+<polyline points="75,2485 2325,2485" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="75" y="2520" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#5D6877" text-anchor="start">AAU · OBJECT-ORIENTED ANALYSIS &amp; DESIGN · UNITED ARAB EMIRATES</text>
+<g data-class="Launcher"><rect x="60" y="220" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="221" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="420.0" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="420.0" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Launcher</text>
+<polyline points="60,294 780,294" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="60,315 780,315" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="345" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ start(data, demo, screenshots): void</text>
 </g>
-<g data-class="AppDialogs"><rect x="840" y="220" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="841" y="221" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1207.5" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="1207.5" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">AppDialogs</text>
-<polyline points="840,294 1575,294" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="858" y="325" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
-<text x="858" y="354" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
-<polyline points="840,373 1575,373" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="858" y="403" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ competitionDialog(c): void</text>
+<g data-class="ArenaApp"><rect x="840" y="220" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="841" y="221" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1200.0" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1200.0" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaApp</text>
+<polyline points="840,294 1560,294" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="858" y="325" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
+<polyline points="840,344 1560,344" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="858" y="374" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ main(args): void</text>
+<text x="858" y="403" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ showCompetition(cid): void</text>
 </g>
-<g data-class="CompetitionViews"><rect x="1620" y="220" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1621" y="221" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1987.5" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="1987.5" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">CompetitionViews</text>
-<polyline points="1620,294 2355,294" fill="none" stroke="#243043" stroke-width="2"/>
+<g data-class="ScreenCapture"><rect x="1620" y="220" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1621" y="221" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1980.0" y="246" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1980.0" y="277" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ScreenCapture</text>
+<polyline points="1620,294 2340,294" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="1638" y="325" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
 <text x="1638" y="354" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
-<polyline points="1620,373 2355,373" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="1638" y="403" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ bracket(c), fixtures(c): JPanel</text>
+<polyline points="1620,373 2340,373" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1638" y="403" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ capture(directory): void</text>
 </g>
-<g data-class="ArenaTheme"><rect x="60" y="495" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="496" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="427.5" y="521" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="427.5" y="552" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaTheme</text>
-<polyline points="60,569 795,569" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="78" y="600" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ ACCENT, GREEN, PAPER: Color</text>
-<polyline points="60,619 795,619" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="78" y="649" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ actionButton(text, primary): JButton</text>
+<g data-class="WelcomePages"><rect x="60" y="505" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="506" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="420.0" y="531" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="420.0" y="562" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">WelcomePages</text>
+<polyline points="60,579 780,579" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="78" y="610" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
+<text x="78" y="639" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
+<polyline points="60,658 780,658" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="688" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ showSetup(), showLogin(): void</text>
 </g>
-<g data-class="UiComponents"><rect x="840" y="495" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="841" y="496" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1207.5" y="521" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="1207.5" y="552" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">UiComponents</text>
-<polyline points="840,569 1575,569" fill="none" stroke="#243043" stroke-width="2"/>
-<polyline points="840,590 1575,590" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="858" y="620" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ grid(columns, rows): JTable</text>
-<text x="858" y="649" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ paragraph(text, background): JTextArea</text>
+<g data-class="TeamsPage"><rect x="840" y="505" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="841" y="506" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1200.0" y="531" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1200.0" y="562" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">TeamsPage</text>
+<polyline points="840,579 1560,579" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="858" y="610" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
+<text x="858" y="639" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
+<polyline points="840,658 1560,658" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="858" y="688" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ show(): void</text>
 </g>
-<g data-class="WorkspacePanel"><rect x="1620" y="495" width="735" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1621" y="496" width="733" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1987.5" y="521" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="1987.5" y="552" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">WorkspacePanel</text>
-<polyline points="1620,569 2355,569" fill="none" stroke="#243043" stroke-width="2"/>
-<polyline points="1620,590 2355,590" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="1638" y="620" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ getScrollableTracksViewportWidth(): boolean</text>
+<g data-class="AppDialogs"><rect x="1620" y="505" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1621" y="506" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1980.0" y="531" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1980.0" y="562" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">AppDialogs</text>
+<polyline points="1620,579 2340,579" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1638" y="610" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
+<text x="1638" y="639" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
+<polyline points="1620,658 2340,658" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1638" y="688" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ competitionDialog(c): void</text>
 </g>
-<g data-class="ArenaService"><rect x="60" y="860" width="750" height="420" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="861" width="748" height="72" rx="8" fill="#F9F1F4"/>
-<text x="435.0" y="886" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="435.0" y="917" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaService</text>
-<polyline points="60,934 810,934" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="78" y="965" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− state: State</text>
-<text x="78" y="994" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− repository: Repository</text>
-<text x="78" y="1023" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− session: String</text>
-<text x="78" y="1052" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− clock: Clock</text>
-<polyline points="60,1071 810,1071" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="78" y="1101" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ createCompetition(...): Competition</text>
-<text x="78" y="1130" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ recordMatchScore(id, left, right): void</text>
-<text x="78" y="1159" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ standings(cid): List&lt;Standing&gt;</text>
+<g data-class="CompetitionViews"><rect x="60" y="790" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="791" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="420.0" y="816" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="420.0" y="847" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">CompetitionViews</text>
+<polyline points="60,864 780,864" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="78" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− app: ArenaApp</text>
+<text x="78" y="924" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− service: ArenaService</text>
+<polyline points="60,943 780,943" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="973" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ bracket(c), fixtures(c): JPanel</text>
 </g>
-<g data-class="Repository"><rect x="920" y="860" width="650" height="420" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="921" y="861" width="648" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1245.0" y="886" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="1245.0" y="917" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Repository</text>
-<polyline points="920,934 1570,934" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="938" y="965" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− file: Path</text>
-<text x="938" y="994" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− channel: FileChannel</text>
-<text x="938" y="1023" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− lock: FileLock</text>
-<polyline points="920,1042 1570,1042" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="938" y="1072" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ load(): State</text>
-<text x="938" y="1101" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ save(state): void</text>
-<text x="938" y="1130" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ close(): void</text>
+<g data-class="ArenaTheme"><rect x="840" y="790" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="841" y="791" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1200.0" y="816" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1200.0" y="847" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaTheme</text>
+<polyline points="840,864 1560,864" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="858" y="895" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ ACCENT, GREEN, PAPER: Color</text>
+<polyline points="840,914 1560,914" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="858" y="944" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ actionButton(text, primary): JButton</text>
 </g>
-<g data-class="UserSummary"><rect x="1680" y="860" width="650" height="230" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1681" y="861" width="648" height="72" rx="8" fill="#EAF5F1"/>
-<text x="2005.0" y="886" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
-<text x="2005.0" y="917" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">UserSummary</text>
-<polyline points="1680,934 2330,934" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="1698" y="965" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− id, name, email: String</text>
-<text x="1698" y="994" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">− role: Role</text>
+<g data-class="UiComponents"><rect x="1620" y="790" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1621" y="791" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1980.0" y="816" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1980.0" y="847" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">UiComponents</text>
+<polyline points="1620,864 2340,864" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="1620,885 2340,885" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1638" y="915" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ grid(columns, rows): JTable</text>
+<text x="1638" y="944" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ paragraph(text, background): JTextArea</text>
 </g>
-<g data-class="DemoData"><rect x="1680" y="1120" width="650" height="165" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1681" y="1121" width="648" height="72" rx="8" fill="#EAF5F1"/>
-<text x="2005.0" y="1146" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="2005.0" y="1177" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">DemoData</text>
-<polyline points="1680,1194 2330,1194" fill="none" stroke="#243043" stroke-width="2"/>
-<polyline points="1680,1215 2330,1215" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="1698" y="1245" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ populate(state, now): void</text>
+<g data-class="WorkspacePanel"><rect x="60" y="1075" width="720" height="225" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="1076" width="718" height="72" rx="8" fill="#EAF5F1"/>
+<text x="420.0" y="1101" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="420.0" y="1132" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">WorkspacePanel</text>
+<polyline points="60,1149 780,1149" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="60,1170 780,1170" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="1200" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ getScrollableTracksViewportWidth(): boolean</text>
 </g>
-<g data-class="Passwords"><rect x="60" y="1350" width="750" height="180" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="1351" width="748" height="72" rx="8" fill="#EAF5F1"/>
-<text x="435.0" y="1376" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
-<text x="435.0" y="1407" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Passwords</text>
-<polyline points="60,1424 810,1424" fill="none" stroke="#243043" stroke-width="2"/>
-<polyline points="60,1445 810,1445" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="78" y="1475" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ hash(password): String</text>
-<text x="78" y="1504" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">+ verify(password, encoded): boolean</text>
+<polyline points="780,330 840,330" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<polyline points="1620,330 1560,330" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="1200,445 1200,475 420,475 420,505" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<polyline points="1200,475 1200,505" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<polyline points="1200,475 1980,475 1980,505" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<polyline points="420,475 30,475 30,900 60,900" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<text x="1220" y="468" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">creates</text>
+<text x="840" y="1130" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">Launcher opens the Repository and starts ArenaApp or ScreenCapture.</text>
+<text x="840" y="1165" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">Every class with a service field changes data only through ArenaService.</text>
+<text x="840" y="1200" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">ArenaApp extends JFrame. WorkspacePanel extends JPanel and implements Scrollable.</text>
+<g data-class="ArenaService"><rect x="60" y="1360" width="2280" height="240" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="1361" width="2278" height="72" rx="8" fill="#F9F1F4"/>
+<text x="1200.0" y="1386" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1200.0" y="1417" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ArenaService</text>
+<polyline points="60,1434 2340,1434" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="78" y="1465" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<polyline points="60,1484 2340,1484" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="1514" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#243043" text-anchor="start">+ createCompetition(...): Competition</text>
+<text x="78" y="1543" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#243043" text-anchor="start">+ recordMatchScore(id, left, right): void</text>
+<text x="78" y="1572" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="400" fill="#243043" text-anchor="start">+ standings(cid): List&lt;Standing&gt;</text>
 </g>
-<polyline points="427,445 427,470 1207,470 1207,445" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<polyline points="427,470 1987,470 1987,445" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<polyline points="60,335 25,335 25,1000 60,1000" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<polyline points="810,1010 920,1010" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
-<text x="860" y="990" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1</text>
-<polyline points="435,1280 435,1350" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<polyline points="810,1210 850,1210 850,1310 2005,1310 2005,1285" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<polyline points="810,900 855,900 855,810 2005,810 2005,860" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
-<text x="945" y="1375" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">ArenaApp extends JFrame.</text>
-<text x="945" y="1410" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">WorkspacePanel extends JPanel and implements Scrollable.</text>
-<text x="945" y="1445" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#243043" text-anchor="start">Repository implements AutoCloseable.</text>
+<polyline points="420,1330 420,1360" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#arrow)"/>
+<text x="440" y="1350" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">the screens call</text>
+<g data-class="AccountService"><rect x="60" y="1660" width="416" height="330" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="1661" width="414" height="72" rx="8" fill="#F9F1F4"/>
+<text x="268.0" y="1686" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="268.0" y="1717" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">AccountService</text>
+<polyline points="60,1734 476,1734" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="78" y="1765" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<polyline points="60,1784 476,1784" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="1814" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ login(email, password)</text>
+<text x="78" y="1843" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ changePassword(old, new)</text>
+<text x="78" y="1872" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ setTemporaryPassword(...)</text>
+</g>
+<polyline points="268,1600 268,1660" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="268,1990 268,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<g data-class="TeamService"><rect x="526" y="1660" width="416" height="330" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="527" y="1661" width="414" height="72" rx="8" fill="#F9F1F4"/>
+<text x="734.0" y="1686" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="734.0" y="1717" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">TeamService</text>
+<polyline points="526,1734 942,1734" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="544" y="1765" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<text x="544" y="1794" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− accounts: AccountService</text>
+<polyline points="526,1813 942,1813" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="544" y="1843" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ requestToJoin(tid)</text>
+<text x="544" y="1872" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ acceptJoinRequest(id)</text>
+<text x="544" y="1901" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ transferCaptaincy(tid, uid)</text>
+</g>
+<polyline points="734,1600 734,1660" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="734,1990 734,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<g data-class="CompetitionService"><rect x="992" y="1660" width="416" height="330" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="993" y="1661" width="414" height="72" rx="8" fill="#F9F1F4"/>
+<text x="1200.0" y="1686" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1200.0" y="1717" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">CompetitionService</text>
+<polyline points="992,1734 1408,1734" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1010" y="1765" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<text x="1010" y="1794" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− teams: TeamService</text>
+<polyline points="992,1813 1408,1813" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1010" y="1843" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ createCompetition(...)</text>
+<text x="1010" y="1872" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ advance(cid), cancel(cid)</text>
+<text x="1010" y="1901" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ extendDeadline(cid, time)</text>
+</g>
+<polyline points="1200,1600 1200,1660" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="1200,1990 1200,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<g data-class="JudgingService"><rect x="1458" y="1660" width="416" height="330" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1459" y="1661" width="414" height="72" rx="8" fill="#F9F1F4"/>
+<text x="1666.0" y="1686" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1666.0" y="1717" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">JudgingService</text>
+<polyline points="1458,1734 1874,1734" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1476" y="1765" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<text x="1476" y="1794" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− teams: TeamService</text>
+<text x="1476" y="1823" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− competitions:</text>
+<text x="1476" y="1852" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">    CompetitionService</text>
+<polyline points="1458,1871 1874,1871" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1476" y="1901" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ evaluate(...)</text>
+<text x="1476" y="1930" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ recordMatchScore(...)</text>
+</g>
+<polyline points="1666,1600 1666,1660" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="1666,1990 1666,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<g data-class="ResultsService"><rect x="1924" y="1660" width="416" height="330" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1925" y="1661" width="414" height="72" rx="8" fill="#F9F1F4"/>
+<text x="2132.0" y="1686" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="2132.0" y="1717" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">ResultsService</text>
+<polyline points="1924,1734 2340,1734" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1942" y="1765" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− data: Workspace</text>
+<text x="1942" y="1794" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− teams: TeamService</text>
+<text x="1942" y="1823" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">− competitions:</text>
+<text x="1942" y="1852" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">    CompetitionService</text>
+<polyline points="1924,1871 2340,1871" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1942" y="1901" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ standings(cid)</text>
+<text x="1942" y="1930" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#243043" text-anchor="start">+ standingsCsv(cid)</text>
+</g>
+<polyline points="2132,1600 2132,1660" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="2132,1990 2132,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="526,1800 476,1800" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="992,1800 942,1800" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="1458,1800 1408,1800" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<polyline points="268,2030 2132,2030" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="430,2030 430,2070" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="900" y="2060" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#5D6877" text-anchor="start">All services share one Workspace. JudgingService and ResultsService also use TeamService and CompetitionService.</text>
+<g data-class="Workspace"><rect x="60" y="2070" width="740" height="300" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="61" y="2071" width="738" height="72" rx="8" fill="#F9F1F4"/>
+<text x="430.0" y="2096" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="430.0" y="2127" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Workspace</text>
+<polyline points="60,2144 800,2144" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="78" y="2175" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− storage: Storage</text>
+<text x="78" y="2204" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− clock: Clock</text>
+<text x="78" y="2233" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− state: State</text>
+<text x="78" y="2262" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− session: String</text>
+<polyline points="60,2281 800,2281" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="78" y="2311" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ role(roles): User</text>
+<text x="78" y="2340" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">~ change(action, operation): T</text>
+</g>
+<g data-class="Storage"><rect x="900" y="2110" width="560" height="220" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="901" y="2111" width="558" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1180.0" y="2136" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«interface»</text>
+<text x="1180.0" y="2167" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Storage</text>
+<polyline points="900,2184 1460,2184" fill="none" stroke="#243043" stroke-width="2"/>
+<polyline points="900,2205 1460,2205" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="918" y="2235" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ load(): State</text>
+<text x="918" y="2264" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ save(state): void</text>
+<text x="918" y="2293" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ copy(state): State</text>
+</g>
+<g data-class="Repository"><rect x="1560" y="2090" width="780" height="265" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1561" y="2091" width="778" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1950.0" y="2116" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
+<text x="1950.0" y="2147" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Repository</text>
+<polyline points="1560,2164 2340,2164" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1578" y="2195" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− file: Path</text>
+<text x="1578" y="2224" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− channel: FileChannel</text>
+<text x="1578" y="2253" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">− lock: FileLock</text>
+<polyline points="1560,2272 2340,2272" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="1578" y="2302" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ load(), copy(state): State</text>
+<text x="1578" y="2331" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#243043" text-anchor="start">+ save(state), close(): void</text>
+</g>
+<polyline points="800,2220 900,2220" fill="none" stroke="#243043" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="845" y="2205" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1</text>
+<polyline points="1560,2220 1460,2220" fill="none" stroke="#243043" stroke-width="2" stroke-dasharray="10 7" marker-end="url(#triangle)"/>
+<text x="75" y="2425" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#5D6877" text-anchor="start">Not drawn: DemoData fills an empty Workspace, Passwords hashes for AccountService, UserSummary carries an account without its password.</text>
 </svg>

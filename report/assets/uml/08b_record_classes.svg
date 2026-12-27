@@ -6,13 +6,20 @@
 <polyline points="75,164 2325,164" fill="none" stroke="#C4CDD7" stroke-width="2"/>
 <polyline points="75,1865 2325,1865" fill="none" stroke="#C4CDD7" stroke-width="2"/>
 <text x="75" y="1900" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#5D6877" text-anchor="start">AAU · OBJECT-ORIENTED ANALYSIS &amp; DESIGN · UNITED ARAB EMIRATES</text>
-<g data-class="User"><rect x="70" y="240" width="510" height="235" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="241" width="508" height="72" rx="8" fill="#EAF5F1"/>
+<g data-class="JoinRequest"><rect x="70" y="640" width="510" height="130" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="641" width="508" height="72" rx="8" fill="#EAF5F1"/>
+<text x="325.0" y="666" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
+<text x="325.0" y="697" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">JoinRequest</text>
+<polyline points="70,714 580,714" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="88" y="745" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, teamId, studentId: String</text>
+</g>
+<g data-class="User"><rect x="70" y="240" width="510" height="265" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="241" width="508" height="72" rx="8" fill="#EAF5F1"/>
 <text x="325.0" y="266" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
 <text x="325.0" y="297" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">User</text>
 <polyline points="70,314 580,314" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="88" y="345" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, name, email: String</text>
 <text x="88" y="374" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− role: Role</text>
 <text x="88" y="403" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− password: String</text>
+<text x="88" y="432" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− temporaryPassword: boolean</text>
 </g>
 <g data-class="Team"><rect x="800" y="240" width="600" height="235" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="241" width="598" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1100.0" y="266" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
@@ -20,6 +27,7 @@
 <polyline points="800,314 1400,314" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="818" y="345" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, name, captainId: String</text>
 <text x="818" y="374" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− members: List&lt;String&gt;</text>
+<text x="818" y="403" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− closed: boolean</text>
 </g>
 <g data-class="Competition"><rect x="1650" y="240" width="680" height="440" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1651" y="241" width="678" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1990.0" y="266" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
@@ -35,26 +43,31 @@
 <polyline points="1650,538 2330,538" fill="none" stroke="#C4CDD7" stroke-width="2"/>
 <text x="1668" y="568" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ withPhase(next): Competition</text>
 </g>
-<g data-class="Registration"><rect x="800" y="750" width="600" height="175" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="751" width="598" height="72" rx="8" fill="#EAF5F1"/>
+<g data-class="Registration"><rect x="800" y="750" width="600" height="235" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="751" width="598" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1100.0" y="776" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
 <text x="1100.0" y="807" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Registration</text>
 <polyline points="800,824 1400,824" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="818" y="855" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, competitionId, teamId: String</text>
+<text x="818" y="884" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− members: List&lt;String&gt;</text>
+<text x="818" y="913" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− captainId: String</text>
 </g>
-<g data-class="Submission"><rect x="70" y="750" width="610" height="235" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="751" width="608" height="72" rx="8" fill="#EAF5F1"/>
-<text x="375.0" y="776" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
-<text x="375.0" y="807" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Submission</text>
-<polyline points="70,824 680,824" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="88" y="855" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, competitionId, teamId: String</text>
-<text x="88" y="884" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− title, description, url: String</text>
-<text x="88" y="913" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− submittedAt: LocalDateTime</text>
+<g data-class="Submission"><rect x="70" y="1000" width="610" height="220" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="1001" width="608" height="72" rx="8" fill="#EAF5F1"/>
+<text x="375.0" y="1026" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
+<text x="375.0" y="1057" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Submission</text>
+<polyline points="70,1074 680,1074" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="88" y="1105" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, competitionId, teamId: String</text>
+<text x="88" y="1134" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− title, description, url: String</text>
+<text x="88" y="1163" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− submittedAt: LocalDateTime</text>
 </g>
-<g data-class="Evaluation"><rect x="800" y="1110" width="690" height="220" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="1111" width="688" height="72" rx="8" fill="#EAF5F1"/>
+<g data-class="Evaluation"><rect x="800" y="1110" width="690" height="290" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="1111" width="688" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1145.0" y="1136" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
 <text x="1145.0" y="1167" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Evaluation</text>
 <polyline points="800,1184 1490,1184" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="818" y="1215" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− id, competitionId, teamId, judgeId: String</text>
 <text x="818" y="1244" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− a, b, c: int; feedback: String</text>
+<polyline points="800,1263 1490,1263" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="818" y="1293" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ innovation(), execution(), ...: int</text>
+<text x="818" y="1322" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ problemsSolved(), quizPoints(): int</text>
 </g>
 <g data-class="Match"><rect x="1650" y="820" width="680" height="365" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1651" y="821" width="678" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1990.0" y="846" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
@@ -68,7 +81,7 @@
 <text x="1668" y="1061" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ result(left, right): Match</text>
 <text x="1668" y="1090" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ bye(), decided(): boolean</text>
 </g>
-<g data-class="State"><rect x="70" y="1370" width="610" height="350" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="1371" width="608" height="72" rx="8" fill="#EAF5F1"/>
+<g data-class="State"><rect x="70" y="1370" width="610" height="380" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="71" y="1371" width="608" height="72" rx="8" fill="#EAF5F1"/>
 <text x="375.0" y="1396" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«class»</text>
 <text x="375.0" y="1427" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">State</text>
 <polyline points="70,1444 680,1444" fill="none" stroke="#243043" stroke-width="2"/>
@@ -76,16 +89,17 @@
 <text x="88" y="1504" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− users, teams, competitions: Map</text>
 <text x="88" y="1533" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− registrations, submissions: Map</text>
 <text x="88" y="1562" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− evaluations, matches: Map</text>
-<text x="88" y="1591" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− audit: List&lt;Audit&gt;</text>
-<polyline points="70,1610 680,1610" fill="none" stroke="#C4CDD7" stroke-width="2"/>
-<text x="88" y="1640" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ upgradeSchema(): void</text>
+<text x="88" y="1591" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− joinRequests: Map</text>
+<text x="88" y="1620" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− audit: List&lt;Audit&gt;</text>
+<polyline points="70,1639 680,1639" fill="none" stroke="#C4CDD7" stroke-width="2"/>
+<text x="88" y="1669" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">+ upgradeSchema(): void</text>
 </g>
-<g data-class="Audit"><rect x="800" y="1500" width="690" height="220" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="1501" width="688" height="72" rx="8" fill="#EAF5F1"/>
-<text x="1145.0" y="1526" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
-<text x="1145.0" y="1557" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Audit</text>
-<polyline points="800,1574 1490,1574" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="818" y="1605" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− time: LocalDateTime</text>
-<text x="818" y="1634" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− actor, action: String</text>
+<g data-class="Audit"><rect x="800" y="1540" width="690" height="200" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="801" y="1541" width="688" height="72" rx="8" fill="#EAF5F1"/>
+<text x="1145.0" y="1566" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
+<text x="1145.0" y="1597" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" fill="#243043" text-anchor="middle">Audit</text>
+<polyline points="800,1614 1490,1614" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="818" y="1645" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− time: LocalDateTime</text>
+<text x="818" y="1674" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#243043" text-anchor="start">− actor, action: String</text>
 </g>
 <g data-class="Standing"><rect x="1650" y="1240" width="680" height="190" rx="9" fill="white" stroke="#243043" stroke-width="2.2"/><rect x="1651" y="1241" width="678" height="72" rx="8" fill="#EAF5F1"/>
 <text x="1990.0" y="1266" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#5D6877" text-anchor="middle">«record»</text>
@@ -116,11 +130,17 @@
 <polyline points="1650,600 1510,600 1510,830 1400,830" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="1518" y="575" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1 Competition</text>
 <text x="1415" y="855" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..*</text>
-<polyline points="680,830 800,830" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="686" y="810" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..1</text>
-<text x="766" y="810" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1</text>
-<polyline points="1145,926 1145,1110" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="1160" y="960" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1 Registration</text>
+<polyline points="680,1080 740,1080 740,900 800,900" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="686" y="1060" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..1</text>
+<text x="766" y="885" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1</text>
+<polyline points="325,505 325,640" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="340" y="535" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1 student</text>
+<text x="340" y="625" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..* requests</text>
+<polyline points="580,705 690,705 690,440 800,440" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="590" y="695" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..*</text>
+<text x="740" y="430" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1</text>
+<polyline points="1145,985 1145,1110" fill="none" stroke="#243043" stroke-width="2"/>
+<text x="1160" y="1015" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1 Registration</text>
 <text x="1160" y="1080" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">0..* evaluations</text>
 <polyline points="1990,680 1990,820" fill="none" stroke="#243043" stroke-width="2"/>
 <text x="2010" y="717" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#243043" text-anchor="start">1 Competition</text>
@@ -129,9 +149,9 @@
 <text x="1405" y="430" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#862C4C" text-anchor="start">1..2 teams / match</text>
 <text x="1450" y="465" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">1 when it is a bye</text>
 <polyline points="70,355 25,355 25,1260 800,1260" fill="none" stroke="#243043" stroke-width="2"/>
-<text x="40" y="1234" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#862C4C" text-anchor="start">judge: 1 User / 0..* Evaluations</text>
-<text x="735" y="1380" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#862C4C" text-anchor="start">State owns the stored maps and audit list.</text>
-<text x="735" y="1415" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#5D6877" text-anchor="start">Records link by IDs; no recursive object ownership.</text>
+<text x="40" y="1290" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#862C4C" text-anchor="start">judge: 1 User / 0..* Evaluations</text>
+<text x="800" y="1450" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#862C4C" text-anchor="start">State owns the stored maps and audit list.</text>
+<text x="800" y="1485" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#5D6877" text-anchor="start">Records link by IDs; no recursive object ownership.</text>
 <text x="75" y="1805" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">Record components are private final fields with public accessors. Selected attributes are shown. Dashed dependencies and enumeration types appear on the overview.</text>
 <text x="75" y="1831" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5D6877" text-anchor="start">A registration may have no submission (quiz or match event). Evaluations belong to entries; only project/programming score events require a submission.</text>
 </svg>
