@@ -221,7 +221,7 @@ public final class ArenaServiceTest {
           "FR-05: registered roster is locked",
           () -> {
             as(s, "student9");
-            rejects("roster is locked", () -> s.joinTeam("alpha"));
+            rejects("roster is locked", () -> s.requestToJoin("alpha"));
           });
       test(
           "TC-18",
@@ -621,8 +621,11 @@ public final class ArenaServiceTest {
           "TC-56",
           "FR-05: unlocked membership changes persist",
           () -> {
-            s.joinTeam(free.id());
+            s.requestToJoin(free.id());
+            as(s, "student9");
+            s.acceptJoinRequest(s.joinRequests().get(0).id());
             check(s.team(free.id()).members().size() == 2);
+            s.login("student10@campus.test", "NewPass@2026");
             s.leaveTeam(free.id());
             check(s.team(free.id()).members().size() == 1);
           });

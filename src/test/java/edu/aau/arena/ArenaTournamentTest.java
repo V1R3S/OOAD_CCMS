@@ -523,7 +523,7 @@ public final class ArenaTournamentTest {
       try (Fixture f = new Fixture()) {
         String cid = f.start(CompetitionType.QUIZ, TournamentFormat.SCORE_BASED, 5);
         f.login("student10"); rejects("locked", () -> f.service.leaveTeam("nova"));
-        f.login("student8"); rejects("locked", () -> f.service.joinTeam("nova"));
+        f.login("student8"); rejects("locked", () -> f.service.requestToJoin("nova"));
         f.login("organizer1"); f.service.advance(cid); f.login("judge1");
         for (String team : TEAMS) f.service.evaluate(cid, team, 10, 0, 0, "Official score");
         f.login("organizer1"); f.service.advance(cid);
@@ -531,7 +531,8 @@ public final class ArenaTournamentTest {
         f.login("organizer1"); f.service.advance(cid);
         f.login("student10"); f.service.leaveTeam("nova");
         check(f.service.evaluations(cid).stream().map(Evaluation::teamId).toList().equals(List.of("nova")), "Former member lost the feedback");
-        f.login("student8"); f.service.joinTeam("nova");
+        f.login("student8"); f.service.requestToJoin("nova");
+        f.login("student9"); f.service.acceptJoinRequest(f.service.joinRequests().get(0).id()); f.login("student8");
         check(f.service.evaluations(cid).stream().map(Evaluation::teamId).toList().equals(List.of("circuit")), "New member sees old feedback");
         check(f.service.team("nova").members().equals(List.of("student9", "student8")), "Roster did not change");
         Registration stored = f.repository.load().registrations().values().stream()
@@ -557,6 +558,51 @@ public final class ArenaTournamentTest {
           check(!old.registrations().isEmpty(), "Fixture has no registrations");
           for (Registration r : old.registrations().values())
             check(old.teams().get(r.teamId()).members().equals(r.members()), name + ": no roster for " + r.id());
+        }
+      }
+    });
+    test("AR-40", "Only the captain decides who joins a team", () -> {
+      try (Fixture f = new Fixture()) {
+        rejects("role", () -> f.service.requestToJoin("nova"));
+        f.login("student10"); rejects("already belong", () -> f.service.requestToJoin("nova"));
+        f.login("student1"); f.service.requestToJoin("nova");
+        check(f.service.team("nova").members().size() == 2, "Student joined without permission");
+        rejects("already asked", () -> f.service.requestToJoin("nova"));
+        check(f.service.joinRequests().size() == 1, "Student cannot see the own request");
+        String request = f.service.joinRequests().get(0).id();
+        rejects("captain", () -> f.service.acceptJoinRequest(request));
+        f.login("student10"); check(f.service.joinRequests().isEmpty(), "Another member sees the request");
+        rejects("captain", () -> f.service.declineJoinRequest(request));
+        f.login("student9"); f.service.acceptJoinRequest(request);
+        check(f.service.team("nova").members().contains("student1") && f.service.joinRequests().isEmpty(), "Request not accepted");
+        rejects("no longer", () -> f.service.acceptJoinRequest(request));
+        f.login("student2"); f.service.requestToJoin("nova");
+        f.login("student9"); f.service.declineJoinRequest(f.service.joinRequests().get(0).id());
+        check(!f.service.team("nova").members().contains("student2") && f.service.joinRequests().isEmpty(), "Request not declined");
+        f.login("student2"); f.service.requestToJoin("nova");
+        check(f.repository.load().joinRequests().size() == 1, "Request not on disk");
+      }
+    });
+    test("AR-41", "A request cannot be accepted while the roster is locked", () -> {
+      try (Fixture f = new Fixture()) {
+        f.login("student1"); f.service.requestToJoin("nova");
+        f.login("student9"); f.service.register("hackathon", "nova");
+        String request = f.service.joinRequests().get(0).id();
+        rejects("locked", () -> f.service.acceptJoinRequest(request));
+        f.service.withdraw("hackathon", "nova"); f.service.acceptJoinRequest(request);
+        check(f.service.team("nova").members().size() == 3, "Request lost while locked");
+      }
+    });
+    test("AR-42", "Files saved before join requests existed load and accept new requests", () -> {
+      for (String name : List.of("legacy-campus-v1.bin", "legacy-active-v1.bin")) {
+        Path copy = Files.createTempDirectory(Path.of("build"), "legacy-requests-").resolve("campus.bin");
+        Files.copy(Path.of("src/test/resources").resolve(name), copy);
+        try (Repository repository = new Repository(copy)) {
+          ArenaService service = new ArenaService(repository, false, CLOCK);
+          as(service, "student7"); check(service.joinRequests().isEmpty(), "Old file has requests");
+          String team = service.createTeam("Later team").id();
+          as(service, "student8"); service.requestToJoin(team);
+          check(repository.load().joinRequests().size() == 1, name + ": request not saved");
         }
       }
     });

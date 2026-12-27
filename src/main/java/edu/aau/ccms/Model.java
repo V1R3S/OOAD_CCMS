@@ -101,6 +101,16 @@ public final class Model {
       members = List.copyOf(members);
     }
 
+    public Team withMember(String userId) {
+      List<String> more = new ArrayList<>(members);
+      more.add(userId);
+      return new Team(id, name, captainId, more);
+    }
+
+    public Team withoutMember(String userId) {
+      return new Team(id, name, captainId, members.stream().filter(m -> !m.equals(userId)).toList());
+    }
+
     @Override
     public String toString() {
       return name;
@@ -195,6 +205,9 @@ public final class Model {
     }
   }
 
+  /** A student waiting for the captain's decision. */
+  public record JoinRequest(String id, String teamId, String studentId) implements Serializable {}
+
   public record Submission(
       String id,
       String competitionId,
@@ -272,6 +285,8 @@ public final class Model {
     public void upgradeSchema() {
       if (schema != 1 && schema != 2) throw new IllegalArgumentException("Unsupported data version.");
       schema = 2;
+      // Deserialization skips field initializers, so a map that an older file lacks arrives as null.
+      if (joinRequests == null) joinRequests = new LinkedHashMap<>();
       addMissingRosters();
     }
 
@@ -307,6 +322,12 @@ public final class Model {
 
     public Map<String, Registration> registrations() {
       return registrations;
+    }
+
+    private Map<String, JoinRequest> joinRequests = new LinkedHashMap<>();
+
+    public Map<String, JoinRequest> joinRequests() {
+      return joinRequests;
     }
 
     private Map<String, Submission> submissions = new LinkedHashMap<>();

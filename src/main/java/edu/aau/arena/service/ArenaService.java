@@ -294,20 +294,65 @@ public final class ArenaService {
         "This roster is locked until every competition the team is registered in is archived or cancelled.");
   }
 
-  public void joinTeam(String tid) {
+  /** The user's own requests and, for a captain, the requests that wait for a decision. */
+  public List<JoinRequest> joinRequests() {
+    String uid = currentUser().id();
+    return state.joinRequests().values().stream()
+        .filter(r -> r.studentId().equals(uid) || team(r.teamId()).captainId().equals(uid))
+        .toList();
+  }
+
+  public void requestToJoin(String tid) {
     User u = role(Role.STUDENT);
     Team t = team(tid);
     require(!t.members().contains(u.id()), "You already belong to this team.");
     requireUnlockedRoster(tid);
-    require(t.members().size() < 8, "A team can have at most eight members.");
+    requireFreePlace(t);
+    require(
+        state.joinRequests().values().stream()
+            .noneMatch(r -> r.teamId().equals(tid) && r.studentId().equals(u.id())),
+        "You already asked to join this team.");
     change(
-        "Joined team: " + t.name(),
+        "Asked to join team: " + t.name(),
         () -> {
-          List<String> members = new ArrayList<>(t.members());
-          members.add(u.id());
-          state.teams().put(tid, new Team(tid, t.name(), t.captainId(), members));
+          JoinRequest r = new JoinRequest(id(), tid, u.id());
+          state.joinRequests().put(r.id(), r);
           return null;
         });
+  }
+
+  public void acceptJoinRequest(String requestId) {
+    JoinRequest r = joinRequest(requestId);
+    Team t = team(r.teamId());
+    captain(t);
+    requireUnlockedRoster(t.id());
+    requireFreePlace(t);
+    change(
+        "Accepted " + userName(r.studentId()) + " into team: " + t.name(),
+        () -> {
+          state.joinRequests().remove(requestId);
+          state.teams().put(t.id(), t.withMember(r.studentId()));
+          return null;
+        });
+  }
+
+  public void declineJoinRequest(String requestId) {
+    JoinRequest r = joinRequest(requestId);
+    Team t = team(r.teamId());
+    captain(t);
+    change(
+        "Declined " + userName(r.studentId()) + " for team: " + t.name(),
+        () -> state.joinRequests().remove(requestId));
+  }
+
+  private JoinRequest joinRequest(String requestId) {
+    JoinRequest r = state.joinRequests().get(requestId);
+    require(r != null, "This request is no longer open.");
+    return r;
+  }
+
+  private static void requireFreePlace(Team t) {
+    require(t.members().size() < 8, "A team can have at most eight members.");
   }
 
   public void leaveTeam(String tid) {
@@ -321,9 +366,7 @@ public final class ArenaService {
     change(
         "Left team: " + t.name(),
         () -> {
-          List<String> members = new ArrayList<>(t.members());
-          members.remove(uid);
-          state.teams().put(tid, new Team(tid, t.name(), t.captainId(), members));
+          state.teams().put(tid, t.withoutMember(uid));
           return null;
         });
   }

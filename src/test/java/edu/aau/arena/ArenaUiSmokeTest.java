@@ -96,6 +96,20 @@ public final class ArenaUiSmokeTest {
     return cid;
   }
 
+  private static JButton named(String name) { return find(app, JButton.class, b -> name.equals(b.getName())); }
+
+  private static boolean hasLabel(String text) {
+    return children(app).stream().anyMatch(c -> c instanceof JLabel l && l.getText().contains(text));
+  }
+
+  private static void openPage(String account, String page) {
+    button("Sign out").doClick(); login(account); button(page).doClick();
+  }
+
+  private static void answer(JDialog dialog, String key) {
+    find(dialog, JButton.class, b -> b.getText().equals(UIManager.getString("OptionPane." + key + "ButtonText"))).doClick();
+  }
+
   private static long cards() {
     return children(app).stream()
         .filter(
@@ -585,7 +599,8 @@ public final class ArenaUiSmokeTest {
         });
         test("UI-26", "An archived event keeps showing the team size it was played with", () -> {
           as("student10"); String solo = service.createTeam("UI Old Roster").id();
-          as("student9"); service.joinTeam(solo);
+          as("student9"); service.requestToJoin(solo);
+          as("student10"); service.acceptJoinRequest(service.joinRequests().get(0).id());
           as("organizer1");
           String cid = service.createCompetition("UI Archived Quiz", "Prepared for a UI test.", Model.CompetitionType.QUIZ,
               Model.TournamentFormat.SCORE_BASED, 8, 4, LocalDateTime.now(CLOCK).plusDays(1), java.util.Set.of("judge1"), 20).id();
@@ -599,6 +614,16 @@ public final class ArenaUiSmokeTest {
           JTable teams = tableIn("Teams");
           check(teams.getValueAt(0, 0).equals("UI Old Roster") && teams.getValueAt(0, 2).toString().equals("2"),
               "Archived event shows " + teams.getValueAt(0, 2) + " members");
+        });
+        test("UI-27", "A student asks to join and the captain accepts on the team page", () -> {
+          openPage("student3", "My teams");
+          named("join-nova").doClick();
+          check(hasLabel("REQUEST SENT") && !service.team("nova").members().contains("student3"), "Request not shown or joined at once");
+          check(!hasButton("Accept"), "Student can accept the own request");
+          openPage("student9", "My teams");
+          check(hasLabel("Noor Ali wants to join"), "Captain does not see who asks");
+          button("Accept").doClick();
+          check(service.team("nova").members().contains("student3") && !hasButton("Accept"), "Request not accepted");
         });
       } finally {
         SwingUtilities.invokeAndWait(
