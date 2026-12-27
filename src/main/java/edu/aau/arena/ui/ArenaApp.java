@@ -354,11 +354,16 @@ public final class ArenaApp extends JFrame {
     body.repaint();
   }
 
+  private static String greeting(int hour) {
+    if (hour >= 5 && hour < 12) return "Good morning";
+    return hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
+  }
+
   private void overview() {
     JPanel page =
         page(
             "Your campus, in motion",
-            "Good morning, " + service.currentUser().name().split(" ")[0] + ".",
+            greeting(service.now().getHour()) + ", " + service.currentUser().name().split(" ")[0] + ".",
             "A place to challenge yourself. A community to do it with.");
     JPanel hero = rounded(HERO, 26);
     hero.setLayout(new BorderLayout(20, 0));

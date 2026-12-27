@@ -688,6 +688,17 @@ public final class ArenaUiSmokeTest {
           check(hasButton("Overview") && service.currentUser().id().equals("student8"), "Not signed in with the new password");
           button("Sign out").doClick(); login("organizer1");
         });
+        test("UI-32", "The greeting follows the local time", () -> {
+          String[] expected = {"Good evening", "Good morning", "Good afternoon", "Good evening"};
+          int[] hours = {2, 8, 14, 20};
+          for (int i = 0; i < hours.length; i++) {
+            LocalDateTime now = LocalDateTime.now(CLOCK);
+            timeTravel = timeTravel.plus(Duration.between(now, now.toLocalDate().plusDays(1).atTime(hours[i], 0)));
+            button("Overview").doClick();
+            String heading = find(app, JLabel.class, l -> "page-heading".equals(l.getName())).getText();
+            check(heading.startsWith(expected[i]), "At " + hours[i] + ":00 the page says " + heading);
+          }
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

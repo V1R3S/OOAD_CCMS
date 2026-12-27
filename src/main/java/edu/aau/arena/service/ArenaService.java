@@ -39,7 +39,8 @@ public final class ArenaService {
     if (changed) repository.save(state);
   }
 
-  private LocalDateTime now() {
+  /** The time every rule uses. The screens ask for it too, so both always agree. */
+  public LocalDateTime now() {
     return LocalDateTime.now(clock);
   }
 
