@@ -703,6 +703,19 @@ public final class ArenaUiSmokeTest {
           button("Overview").doClick();
           check(hasLabel("All competitions") && !hasLabel("this term"), "Label does not match the number");
         });
+        test("UI-34", "The deadline of a new competition is chosen with a date and time control", () -> {
+          LocalDateTime deadline = LocalDateTime.now(CLOCK).plusDays(12).withHour(17).withMinute(30).withSecond(0).withNano(0);
+          button("Competitions").doClick();
+          modal(() -> button("+  Create competition").doClick(), dialog -> {
+            find(dialog, JTextField.class, f -> "competition-title".equals(f.getName())).setText("UI Date Control");
+            find(dialog, JTextArea.class, a -> a.isEditable()).setText("Created with the date control.");
+            find(dialog, JSpinner.class, s -> "competition-deadline".equals(s.getName()))
+                .setValue(java.util.Date.from(deadline.atZone(ZoneId.systemDefault()).toInstant()));
+            find(dialog, JList.class, l -> true).setSelectedIndex(0);
+            find(dialog, JButton.class, b -> b.getText().equals("Save")).doClick();
+          });
+          check(service.competitions().stream().anyMatch(c -> c.title().equals("UI Date Control") && c.deadline().equals(deadline)), "Deadline not saved");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

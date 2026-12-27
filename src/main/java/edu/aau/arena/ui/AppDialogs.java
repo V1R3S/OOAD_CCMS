@@ -103,10 +103,9 @@ final class AppDialogs {
     cap.setName("competition-capacity");
     JSpinner quizMaximum = new JSpinner(new SpinnerNumberModel(c == null || c.quizMaxPoints() == 0 ? 100 : c.quizMaxPoints(), 1, 10000, 1));
     quizMaximum.setName("quiz-maximum");
-    JTextField deadline =
-        field(
-            (c == null ? LocalDateTime.now().plusDays(30).withSecond(0).withNano(0) : c.deadline())
-                .toString());
+    JSpinner deadline =
+        dateTime(c == null ? service.now().plusDays(30).withSecond(0).withNano(0) : c.deadline());
+    deadline.setName("competition-deadline");
     List<UserSummary> judges = service.judges();
     JList<UserSummary> judgeList = new JList<>(judges.toArray(UserSummary[]::new));
     judgeList.setCellRenderer(plainRenderer());
@@ -123,7 +122,7 @@ final class AppDialogs {
     row(p, 4, "Maximum teams", cap);
     row(p, 5, "Maximum members / team", size);
     JLabel quizLabel = row(p, 6, "Maximum quiz points", quizMaximum);
-    JLabel deadlineLabel = row(p, 7, "Deadline (YYYY-MM-DDTHH:MM)", deadline);
+    JLabel deadlineLabel = row(p, 7, "Deadline", deadline);
     row(p, 8, "Judges (Ctrl-click to select)", new JScrollPane(judgeList));
     JTextArea explanation = paragraph("", PAPER);
     explanation.setName("competition-rules-explanation");
@@ -144,7 +143,7 @@ final class AppDialogs {
       explanation.setText(ArenaService.rulesExplanation(sample));
       deadlineLabel.setText(ArenaService.requiresSubmission(sample)
           ? "Registration / submission closes" : "Registration closes");
-      deadline.setToolTipText("Local date and time: YYYY-MM-DDTHH:MM. Registration opens when you advance the draft.");
+      deadline.setToolTipText("Local date and time. Registration opens when you advance the draft.");
       p.revalidate(); p.repaint();
     };
     Runnable updateFormats = () -> {
@@ -167,12 +166,7 @@ final class AppDialogs {
         () -> {
           Set<String> selected = new HashSet<>();
           judgeList.getSelectedValuesList().forEach(u -> selected.add(u.id()));
-          LocalDateTime date;
-          try {
-            date = LocalDateTime.parse(deadline.getText().strip());
-          } catch (Exception e) {
-            throw new IllegalArgumentException("Enter a future local deadline using YYYY-MM-DDTHH:MM.");
-          }
+          LocalDateTime date = dateTime(deadline);
           if (c == null)
             service.createCompetition(
                 name.getText(),
@@ -201,7 +195,7 @@ final class AppDialogs {
   }
 
   void deadlineDialog(Competition c) {
-    LocalDateTime now = LocalDateTime.now().withSecond(0).withNano(0);
+    LocalDateTime now = service.now().withSecond(0).withNano(0);
     JSpinner deadline = dateTime((c.deadline().isAfter(now) ? c.deadline() : now).plusDays(7));
     deadline.setName("new-deadline");
     JPanel p = form();
