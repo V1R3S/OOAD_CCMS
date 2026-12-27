@@ -643,7 +643,7 @@ public final class ArenaApp extends JFrame {
     if (service.currentUser().role() == Role.JUDGE
         && c.judgeIds().contains(service.currentUser().id())
         && c.phase() == Phase.JUDGING
-        && c.tournamentFormat() == TournamentFormat.SCORE_BASED)
+        && c.scored())
       actions.add(button(c.type() == CompetitionType.QUIZ ? "Record quiz points" : "Evaluate a submission", () -> dialogs.evaluationDialog(c), true));
     UiComponents.add(p, actions);
     gap(p, 20);
@@ -740,7 +740,7 @@ public final class ArenaApp extends JFrame {
     return switch (c.phase()) {
       case DRAFT -> "Open registration  →";
       case REGISTRATION -> "Start competition  →";
-      case ACTIVE -> c.tournamentFormat() == TournamentFormat.SCORE_BASED ? "Begin judging  →" : "Certify completed matches  →";
+      case ACTIVE -> c.scored() ? "Begin judging  →" : "Certify completed matches  →";
       case JUDGING -> "Publish results  →";
       case PUBLISHED -> "Archive competition";
       case ARCHIVED -> "Archived";

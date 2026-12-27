@@ -181,6 +181,9 @@ public final class Model {
           capacity, teamSize, deadline, judgeIds, type, tournamentFormat, quizMaxPoints);
     }
 
+    /** Judges give scores. Otherwise the teams play matches. */
+    public boolean scored() { return tournamentFormat == TournamentFormat.SCORE_BASED; }
+
     public Competition withPhase(Phase next) { return with(next, deadline); }
 
     public Competition withDeadline(LocalDateTime later) { return with(phase, later); }

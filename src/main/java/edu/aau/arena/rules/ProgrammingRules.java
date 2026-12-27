@@ -21,8 +21,13 @@ final class ProgrammingRules implements CompetitionRules {
     return e.a();
   }
 
-  public String detail(List<Evaluation> values) {
+  @Override
+  public int tieBreak(List<Evaluation> values) {
     Evaluation e = values.get(0);
-    return (e.b() + 20 * e.c()) + " penalty min";
+    return e.b() + 20 * e.c();
+  }
+
+  public String detail(List<Evaluation> values) {
+    return tieBreak(values) + " penalty min";
   }
 }

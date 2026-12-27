@@ -206,18 +206,18 @@ public final class ArenaService {
   }
 
   public static boolean requiresSubmission(Competition c) {
-    return c.tournamentFormat() == TournamentFormat.SCORE_BASED
-        && CompetitionRules.forCompetition(c).requiresSubmission();
+    return c.scored() && CompetitionRules.forCompetition(c).requiresSubmission();
   }
 
   public static String rulesExplanation(Competition c) {
-    String scoring = c.tournamentFormat() == TournamentFormat.SCORE_BASED
-        ? CompetitionRules.forCompetition(c).explanation()
-        : c.type() == CompetitionType.QUIZ
+    if (c.scored())
+      return CompetitionRules.forCompetition(c).explanation() + "\n" + CompetitionRules.RANKING;
+    String results =
+        c.type() == CompetitionType.QUIZ
             ? "Quiz matches: an assigned judge records both teams' points (0–" + c.quizMaxPoints()
                 + "). No submissions or automatic question engine. Knockout ties require an external tie-break before entry."
             : "General matches: judges confirm a knockout winner or enter both teams' scores for league fixtures.";
-    return scoring + "\n"
+    return results + "\n"
         + TournamentRules.forFormat(c.tournamentFormat()).explanation();
   }
 
@@ -689,7 +689,7 @@ public final class ArenaService {
     User judge = role(Role.JUDGE);
     require(c.judgeIds().contains(judge.id()), "You are not assigned to this competition.");
     require(c.phase() == Phase.JUDGING, "Scoring is available only during judging.");
-    require(c.tournamentFormat() == TournamentFormat.SCORE_BASED,
+    require(c.scored(),
         "Use match results for this tournament format.");
     require(registered(cid, tid), "Team is not registered.");
     require(
@@ -730,14 +730,13 @@ public final class ArenaService {
     require(c.phase() != Phase.ARCHIVED, "This competition is already archived.");
     require(c.phase() != Phase.CANCELLED, "This competition was cancelled.");
     List<Registration> entries = registrations(cid);
-    TournamentRules tournament = TournamentRules.forFormat(c.tournamentFormat());
     if (c.phase() == Phase.DRAFT)
       require(
           now().isBefore(c.deadline()),
           "Deadline has passed. Edit the draft before opening registration.");
     if (c.phase() == Phase.REGISTRATION) {
       require(entries.size() >= 2, "At least two teams must register before starting.");
-      if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
+      if (!c.scored())
         require(entries.size() <= 16, "Match tournaments support 2–16 teams.");
       else if (requiresSubmission(c))
         require(
@@ -745,14 +744,14 @@ public final class ArenaService {
             "The submission deadline has passed. Extend it before starting.");
     }
     if (c.phase() == Phase.ACTIVE) {
-      if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
-        require(tournament.matchesComplete(matches(cid)), c.tournamentFormat() == TournamentFormat.KNOCKOUT
+      if (!c.scored())
+        require(TournamentRules.forFormat(c.tournamentFormat()).matchesComplete(matches(cid)), c.tournamentFormat() == TournamentFormat.KNOCKOUT
             ? "Complete every bracket round before certifying results."
             : "Complete every league fixture before certifying results.");
       else if (requiresSubmission(c))
         requireSubmissions(c, entries);
     }
-    if (c.phase() == Phase.JUDGING && c.tournamentFormat() == TournamentFormat.SCORE_BASED) {
+    if (c.phase() == Phase.JUDGING && c.scored()) {
       for (Registration r : entries) {
         if (missedSubmission(c, r.teamId())) continue;
         List<Evaluation> scores = rawEvaluations(cid, r.teamId());
@@ -770,9 +769,10 @@ public final class ArenaService {
     change(
         c.title() + ": " + c.phase() + " → " + next,
         () -> {
-          if (c.phase() == Phase.REGISTRATION) {
+          if (c.phase() == Phase.REGISTRATION && !c.scored()) {
             require(matches(cid).isEmpty(), "Fixtures already exist for this competition.");
-            tournament.start(cid, entries.stream().map(Registration::teamId).toList())
+            TournamentRules.forFormat(c.tournamentFormat())
+                .start(cid, entries.stream().map(Registration::teamId).toList())
                 .forEach(match -> state.matches().put(match.id(), match));
           }
           state.competitions().put(cid, c.withPhase(next));
@@ -831,7 +831,7 @@ public final class ArenaService {
     Competition c = competition(match.competitionId());
     User judge = role(Role.JUDGE);
     require(c.judgeIds().contains(judge.id()), "You are not assigned to this competition.");
-    require(c.tournamentFormat() != TournamentFormat.SCORE_BASED, "This competition has no fixtures.");
+    require(!c.scored(), "This competition has no fixtures.");
     require(c.phase() == Phase.ACTIVE, "Matches can only be decided while the competition is active.");
     require(!match.decided() && !match.bye(), "This match is already final.");
     return match;
@@ -863,43 +863,20 @@ public final class ArenaService {
   public List<Standing> standings(String cid) {
     Competition c = competition(cid);
     requireResults(c);
-    if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
-      return TournamentRules.forFormat(c.tournamentFormat()).standings(
-          registrations(cid).stream().map(Registration::teamId).toList(), matches(cid), tid -> team(tid).name());
-    CompetitionRules rules = CompetitionRules.forCompetition(c);
-    List<Standing> values = new ArrayList<>();
-    Map<String, Integer> penalties = new HashMap<>();
-    for (Registration r : registrations(cid)) {
-      List<Evaluation> scores = rawEvaluations(cid, r.teamId());
-      double score;
-      String detail;
-      if (scores.isEmpty()) continue;
-      score = scores.stream().mapToDouble(rules::score).average().orElse(0);
-      detail = rules.detail(scores);
-      if (c.type() == CompetitionType.PROGRAMMING)
-        penalties.put(r.teamId(), scores.get(0).b() + 20 * scores.get(0).c());
-      values.add(new Standing(0, r.teamId(), team(r.teamId()).name(), score, detail));
+    List<String> teams = registrations(cid).stream().map(Registration::teamId).toList();
+    if (!c.scored())
+      return TournamentRules.forFormat(c.tournamentFormat())
+          .standings(teams, matches(cid), tid -> team(tid).name());
+    Map<String, List<Evaluation>> evaluated = new LinkedHashMap<>();
+    for (String tid : teams) {
+      List<Evaluation> scores = rawEvaluations(cid, tid);
+      if (!scores.isEmpty()) evaluated.put(tid, scores);
     }
-    values.sort(
-        Comparator.comparingDouble(Standing::score)
-            .reversed()
-            .thenComparingInt(s -> penalties.getOrDefault(s.teamId(), 0))
-            .thenComparing(Standing::team));
-    List<Standing> ranked = new ArrayList<>();
-    int rank = 0;
-    Standing previous = null;
-    for (int i = 0; i < values.size(); i++) {
-      Standing s = values.get(i);
-      if (previous == null
-          || Math.abs(previous.score() - s.score()) > 0.000001
-          || !Objects.equals(penalties.get(previous.teamId()), penalties.get(s.teamId())))
-        rank = i + 1;
-      ranked.add(new Standing(rank, s.teamId(), s.team(), s.score(), s.detail()));
-      previous = s;
-    }
+    List<Standing> ranked =
+        new ArrayList<>(
+            CompetitionRules.forCompetition(c).standings(evaluated, tid -> team(tid).name()));
     if (c.phase().submissionsClosed())
-      registrations(cid).stream()
-          .map(Registration::teamId)
+      teams.stream()
           .filter(tid -> missedSubmission(c, tid))
           .map(tid -> Standing.withoutSubmission(tid, team(tid).name()))
           .sorted(Comparator.comparing(Standing::team))

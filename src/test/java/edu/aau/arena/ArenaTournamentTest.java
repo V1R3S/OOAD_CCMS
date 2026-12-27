@@ -736,6 +736,35 @@ public final class ArenaTournamentTest {
         check(text.equals(f.service.standingsCsv(cid)) && text.contains("1,\"فريق العين\",20.00"), "Arabic name damaged: " + text);
       }
     });
+    test("AR-50", "Score rules and match rules each keep every promise of their interface", () -> {
+      try (Fixture f = new Fixture()) {
+        for (CompetitionType type : CompetitionType.values()) for (TournamentFormat format : TournamentFormat.values()) {
+          if (!type.supports(format)) continue;
+          Competition c = f.create(type, format);
+          if (c.scored()) {
+            CompetitionRules rules = CompetitionRules.forCompetition(c); rules.validate(5, 0, 0);
+            List<Evaluation> scores = List.of(new Evaluation("e", c.id(), "a", "judge1", 5, 0, 0, "Fine"));
+            check(rules.standings(Map.of("a", scores), t -> t).get(0).rank() == 1 && !rules.explanation().isBlank(), "Broken: " + type);
+            rejects("no matches", () -> TournamentRules.forFormat(format));
+          } else {
+            TournamentRules rules = TournamentRules.forFormat(format);
+            List<Match> matches = rules.start(c.id(), List.of("a", "b"));
+            check(rules.standings(List.of("a", "b"), matches, t -> t).size() == 2 && !rules.matchesComplete(matches), "Broken: " + format);
+            rejects("no scores", () -> CompetitionRules.forCompetition(c));
+          }
+        }
+      }
+    });
+    test("AR-51", "Programming rules rank equal solutions by penalty without help from the service", () -> {
+      CompetitionRules rules = CompetitionRules.forFormat(Format.PROGRAMMING);
+      Map<String, List<Evaluation>> results = new HashMap<>();
+      int[][] values = {{5, 100, 1}, {5, 90, 2}, {5, 120, 0}, {6, 300, 9}};
+      for (int i = 0; i < values.length; i++) { String team = "abcd".substring(i, i + 1);
+        results.put(team, List.of(new Evaluation(team, "c", team, "j", values[i][0], values[i][1], values[i][2], "Fine"))); }
+      List<Standing> rows = rules.standings(results, t -> t);
+      check(rows.stream().map(Standing::teamId).toList().equals(List.of("d", "a", "c", "b")), "Wrong order: " + rows);
+      check(rows.stream().map(Standing::rank).toList().equals(List.of(1, 2, 2, 4)), "Wrong ranks: " + rows);
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);
