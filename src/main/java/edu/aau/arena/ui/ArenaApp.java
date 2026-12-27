@@ -309,7 +309,7 @@ public final class ArenaApp extends JFrame {
     switch (page) {
       case "Overview" -> overview();
       case "Competitions" -> competitionList();
-      case "My teams" -> teamsPage();
+      case "My teams" -> new TeamsPage(this, service).show();
       case "Judging studio" -> judgingPage();
       case "Results" -> resultsPage();
       case "People" -> peoplePage();
@@ -318,7 +318,7 @@ public final class ArenaApp extends JFrame {
     }
   }
 
-  private JPanel page(String eyebrow, String heading, String subtitle) {
+  JPanel page(String eyebrow, String heading, String subtitle) {
     body.removeAll();
     JPanel content = new WorkspacePanel();
     content.setBorder(new EmptyBorder(32, 36, 32, 36));
@@ -347,7 +347,7 @@ public final class ArenaApp extends JFrame {
     return content;
   }
 
-  private void refresh() {
+  void refresh() {
     body.revalidate();
     body.repaint();
   }
@@ -748,145 +748,6 @@ public final class ArenaApp extends JFrame {
       case ARCHIVED -> "Archived";
       case CANCELLED -> "Cancelled";
     };
-  }
-
-  private void teamsPage() {
-    JPanel p =
-        page(
-            "Team workspace",
-            "Your people. Your potential.",
-            "Create a team or ask to join one. The captain decides who gets in.");
-    if (service.currentUser().role() == Role.STUDENT) {
-      UiComponents.add(
-          p,
-          button(
-              "+  Create a team",
-              () -> {
-                String name = JOptionPane.showInputDialog(this, "Team name");
-                if (name != null) {
-                  service.createTeam(name);
-                  teamsPage();
-                }
-              },
-              true));
-      gap(p, 18);
-    }
-    String me = service.currentUser().id();
-    List<JoinRequest> requests = service.joinRequests();
-    for (Team t : service.teams()) {
-      JPanel row = rounded(WHITE, 24);
-      row.setLayout(new BorderLayout(15, 0));
-      row.setBorder(new EmptyBorder(18, 22, 18, 22));
-      JPanel text = stack(WHITE);
-      UiComponents.add(text, label(t.name(), 18, INK, true));
-      gap(text, 6);
-      UiComponents.add(
-          text,
-          label(
-              "Captain: "
-                  + service.userName(t.captainId())
-                  + "  ·  "
-                  + t.members().size()
-                  + " members",
-              12,
-              MUTED,
-              false));
-      gap(text, 6);
-      UiComponents.add(
-          text,
-          label(
-              String.join(", ", t.members().stream().map(service::userName).toList()),
-              12,
-              MUTED,
-              false));
-      row.add(text);
-      if (service.currentUser().role() == Role.STUDENT) {
-        boolean asked =
-            requests.stream().anyMatch(r -> r.teamId().equals(t.id()) && r.studentId().equals(me));
-        if (asked) row.add(label("REQUEST SENT", 11, MUTED, true), BorderLayout.EAST);
-        else if (!t.members().contains(me)) {
-          JButton ask =
-              button(
-                  "Ask to join",
-                  () -> {
-                    service.requestToJoin(t.id());
-                    teamsPage();
-                  },
-                  false);
-          ask.setName("join-" + t.id());
-          row.add(ask, BorderLayout.EAST);
-        } else if (!t.captainId().equals(me))
-          row.add(
-              button(
-                  "Leave team",
-                  () -> {
-                    service.leaveTeam(t.id());
-                    teamsPage();
-                  },
-                  false),
-              BorderLayout.EAST);
-        else row.add(captainActions(t), BorderLayout.EAST);
-      }
-      List<JoinRequest> waiting =
-          t.captainId().equals(me)
-              ? requests.stream().filter(r -> r.teamId().equals(t.id())).toList()
-              : List.of();
-      if (!waiting.isEmpty()) row.add(joinRequestList(waiting), BorderLayout.SOUTH);
-      row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 125 + 55 * waiting.size()));
-      UiComponents.add(p, row);
-      gap(p, 13);
-    }
-    refresh();
-  }
-
-  private JPanel captainActions(Team t) {
-    JPanel actions = panel(new FlowLayout(FlowLayout.RIGHT, 8, 12), WHITE);
-    actions.add(label("YOU’RE THE CAPTAIN", 11, ACCENT, true));
-    if (t.members().size() > 1)
-      actions.add(button("Change captain", () -> dialogs.captainDialog(t), false));
-    actions.add(
-        button(
-            "Delete team",
-            () -> {
-              if (JOptionPane.showConfirmDialog(
-                      this,
-                      "Delete " + t.name() + "? Results of past competitions stay.",
-                      "Delete team",
-                      JOptionPane.YES_NO_OPTION,
-                      JOptionPane.WARNING_MESSAGE)
-                  == JOptionPane.YES_OPTION) {
-                service.deleteTeam(t.id());
-                teamsPage();
-              }
-            },
-            false));
-    return actions;
-  }
-
-  private JPanel joinRequestList(List<JoinRequest> waiting) {
-    JPanel list = stack(WHITE);
-    for (JoinRequest r : waiting) {
-      JPanel line = panel(new FlowLayout(FlowLayout.LEFT, 8, 6), WHITE);
-      line.add(label(service.userName(r.studentId()) + " wants to join", 13, INK, true));
-      line.add(
-          button(
-              "Accept",
-              () -> {
-                service.acceptJoinRequest(r.id());
-                teamsPage();
-              },
-              true));
-      line.add(
-          button(
-              "Decline",
-              () -> {
-                service.declineJoinRequest(r.id());
-                teamsPage();
-              },
-              false));
-      UiComponents.add(list, line);
-    }
-    return list;
   }
 
   private void resultsPage() {
