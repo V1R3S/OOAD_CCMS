@@ -1,5 +1,7 @@
 # Arena
 
+[![Tests](https://github.com/V1R3S/OOAD_CCMS/actions/workflows/tests.yml/badge.svg)](https://github.com/V1R3S/OOAD_CCMS/actions/workflows/tests.yml)
+
 Arena is a desktop app for running campus competitions: teams sign up, judges score them, and the organizer publishes the results.
 It handles project showcases, programming contests, quizzes, knockout brackets and leagues, and each kind follows its own rules.
 
@@ -95,9 +97,9 @@ mvn -Pui-tests test     # also the tests that open windows
 | `ArenaTournamentTest` | 52 | Knockout, league, quiz, deadlines, cancelling, permissions |
 | `ArenaUiSmokeTest` | 37 | The real screens and dialogs. Needs a desktop |
 
-Last full run, 27 December 2026, on Windows 11 with JDK 21: **159 run, 0 failed, 0 skipped**. Plain `mvn test` runs 122 and skips the 37 window tests.
+Last full run, 27 December 2026: **159 passed, 0 failed**, on Windows 11 with JDK 21 and on Linux (Ubuntu) with JDK 17 and JDK 21. Plain `mvn test` runs 122 and skips the 37 window tests.
 
-Not checked yet: running on JDK 17 itself (the code is compiled for 17), on macOS or on Linux. The GitHub workflow tests JDK 17 and 21 on Linux once the branch is pushed.
+GitHub runs all tests on Linux after every push. Arena has not been tried on macOS yet, and `start-app.sh` has only been run in Git Bash on Windows.
 
 ## Known limits
 
