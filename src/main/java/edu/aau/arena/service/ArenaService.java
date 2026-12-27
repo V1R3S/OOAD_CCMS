@@ -30,11 +30,13 @@ public final class ArenaService {
     this.repository = repository;
     this.clock = clock;
     state = repository.load();
-    if (state == null) {
-      state = new State();
-      if (demo) DemoData.populate(state, now());
-      repository.save(state);
+    boolean changed = state == null;
+    if (state == null) state = new State();
+    if (demo && needsFirstAdministrator()) {
+      DemoData.populate(state, now());
+      changed = true;
     }
+    if (changed) repository.save(state);
   }
 
   private LocalDateTime now() {
@@ -242,22 +244,47 @@ public final class ArenaService {
     }
   }
 
+  /** True for an unused data file. Whoever sets Arena up becomes the administrator. */
+  public boolean needsFirstAdministrator() {
+    return state.users().isEmpty();
+  }
+
+  /** True if the file holds the fictional accounts, whose password is public. */
+  public boolean demoData() {
+    return DemoData.isIn(state);
+  }
+
+  public UserSummary createFirstAdministrator(String name, String email, String password) {
+    require(needsFirstAdministrator(), "An administrator already exists.");
+    User u = newUser(name, email, Role.ADMIN, password);
+    return change(
+        "Created the first administrator: " + u.name(),
+        () -> {
+          state.users().put(u.id(), u);
+          session = u.id();
+          return summary(u);
+        });
+  }
+
   public UserSummary createUser(String name, String email, Role userRole, String password) {
     role(Role.ADMIN);
+    User u = newUser(name, email, userRole, password);
+    return change(
+        "Created " + userRole + " account: " + u.name(),
+        () -> {
+          state.users().put(u.id(), u);
+          return summary(u);
+        });
+  }
+
+  private User newUser(String name, String email, Role userRole, String password) {
     String n = text(name, "Name", 80), e = text(email, "Email", 120).toLowerCase(Locale.ROOT);
     require(e.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"), "Enter a valid email address.");
     require(
         state.users().values().stream().noneMatch(u -> u.email().equalsIgnoreCase(e)),
         "Email is already registered.");
     require(userRole != null, "Choose an account role.");
-    String hash = Passwords.hash(password);
-    return change(
-        "Created " + userRole + " account: " + n,
-        () -> {
-          User u = new User(id(), n, e, userRole, hash);
-          state.users().put(u.id(), u);
-          return summary(u);
-        });
+    return new User(id(), n, e, userRole, Passwords.hash(password));
   }
 
   public void changePassword(String oldPassword, String newPassword) {

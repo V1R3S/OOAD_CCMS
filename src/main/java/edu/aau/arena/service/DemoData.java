@@ -9,6 +9,11 @@ import java.util.*;
 
 /** Fictional teaching data, seeded only when no database exists. */
 public final class DemoData {
+  /** Real accounts have random IDs, so this ID only exists in the fictional data. */
+  static boolean isIn(State s) {
+    return s.users().containsKey("organizer1");
+  }
+
   public static void populate(State s, LocalDateTime now) {
     String[] names = {
       "Maya Hassan",

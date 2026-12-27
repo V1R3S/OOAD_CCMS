@@ -45,7 +45,8 @@ public final class ArenaApp extends JFrame {
     setSize(Math.min(1440, screen.width), Math.min(1000, screen.height));
     setLocationRelativeTo(null);
     theme();
-    showLogin();
+    if (service.needsFirstAdministrator()) showSetup();
+    else showLogin();
   }
 
   private static void theme() {
@@ -74,7 +75,8 @@ public final class ArenaApp extends JFrame {
     }
   }
 
-  void showLogin() {
+  /** The page before the workspace: the story on the left and a form on the right. */
+  private void showWelcome(JPanel form) {
     JPanel page = panel(new GridLayout(1, 2), PAPER);
     JPanel story = stack(ACCENT);
     story.setBorder(new EmptyBorder(75, 60, 65, 60));
@@ -104,29 +106,64 @@ public final class ArenaApp extends JFrame {
         story,
         label("Al Ain University · Competition workspace", 13, new Color(236, 218, 219), false));
     JPanel center = panel(new GridBagLayout(), PAPER);
+    center.add(form);
+    page.add(story);
+    page.add(center);
+    setContentPane(page);
+    revalidate();
+    repaint();
+  }
+
+  private static JPanel welcomeForm(String heading, String text) {
     JPanel form = stack(PAPER);
-    form.setPreferredSize(new Dimension(395, 480));
+    form.setPreferredSize(new Dimension(395, 540));
     UiComponents.add(form, label("WELCOME TO ARENA", 12, ACCENT, true));
     gap(form, 12);
-    UiComponents.add(form, heading("Make your next move.", 30));
+    UiComponents.add(form, heading(heading, 30));
     gap(form, 10);
-    UiComponents.add(form, label("Sign in to your competition workspace.", 14, MUTED, false));
+    UiComponents.add(form, label(text, 14, MUTED, false));
     gap(form, 30);
-    JTextField email = field("");
-    email.setName("login-email");
-    email.getAccessibleContext().setAccessibleName("Email address");
-    JPasswordField password = new JPasswordField();
-    password.setName("login-password");
-    password.getAccessibleContext().setAccessibleName("Password");
-    styleField(password);
-    UiComponents.add(form, label("Email address", 13, INK, true));
+    return form;
+  }
+
+  private static <F extends JTextField> F formField(JPanel form, String name, String text, F field) {
+    field.setName(name);
+    field.getAccessibleContext().setAccessibleName(text);
+    styleField(field);
+    UiComponents.add(form, label(text, 13, INK, true));
     gap(form, 7);
-    UiComponents.add(form, email);
+    UiComponents.add(form, field);
     gap(form, 18);
-    UiComponents.add(form, label("Password", 13, INK, true));
-    gap(form, 7);
-    UiComponents.add(form, password);
-    gap(form, 24);
+    return field;
+  }
+
+  private void showSetup() {
+    JPanel form =
+        welcomeForm("Set up your Arena.", "Create the first administrator, who adds everybody else.");
+    JTextField name = formField(form, "setup-name", "Full name", new JTextField());
+    JTextField email = formField(form, "setup-email", "Email address", new JTextField());
+    JPasswordField password =
+        formField(form, "setup-password", "Password (8+ characters)", new JPasswordField());
+    JButton create =
+        button(
+            "Create administrator  →",
+            () -> {
+              service.createFirstAdministrator(
+                  name.getText(), email.getText(), new String(password.getPassword()));
+              password.setText("");
+              showShell();
+            },
+            true);
+    UiComponents.add(form, create);
+    getRootPane().setDefaultButton(create);
+    showWelcome(form);
+  }
+
+  void showLogin() {
+    JPanel form = welcomeForm("Make your next move.", "Sign in to your competition workspace.");
+    JTextField email = formField(form, "login-email", "Email address", new JTextField());
+    JPasswordField password =
+        formField(form, "login-password", "Password", new JPasswordField());
     JButton sign =
         button(
             "Sign in  →",
@@ -138,21 +175,18 @@ public final class ArenaApp extends JFrame {
             true);
     UiComponents.add(form, sign);
     getRootPane().setDefaultButton(sign);
-    gap(form, 24);
-    JTextArea demo =
-        paragraph(
-            "Demo account: organizer1@campus.test\n"
-                + "Password: Campus@2026\n"
-                + "Other roles and student accounts are listed in README.md.",
-            PAPER);
-    demo.setMaximumSize(new Dimension(400, 90));
-    UiComponents.add(form, demo);
-    center.add(form);
-    page.add(story);
-    page.add(center);
-    setContentPane(page);
-    revalidate();
-    repaint();
+    if (service.demoData()) {
+      gap(form, 24);
+      JTextArea demo =
+          paragraph(
+              "Demo account: organizer1@campus.test\n"
+                  + "Password: Campus@2026\n"
+                  + "Other roles and student accounts are listed in README.md.",
+              PAPER);
+      demo.setMaximumSize(new Dimension(400, 90));
+      UiComponents.add(form, demo);
+    }
+    showWelcome(form);
   }
 
   void showShell() {
@@ -956,11 +990,13 @@ public final class ArenaApp extends JFrame {
     // Keep both the legacy property and existing file usable after the rebrand.
     String fallback = Files.exists(Path.of("data/campus.bin")) ? "data/campus.bin" : "data/arena.bin";
     Path data = Path.of(System.getProperty("arena.data", System.getProperty("ccms.data", fallback))), capture = null;
+    boolean demo = false;
     for (int i = 0; i < args.length; i++) {
       if (args[i].equals("--data") && i + 1 < args.length) data = Path.of(args[++i]);
       else if (args[i].equals("--capture") && i + 1 < args.length) capture = Path.of(args[++i]);
+      else if (args[i].equals("--demo")) demo = true;
       else {
-        System.err.println("Usage: ArenaApp [--data path] [--capture directory]");
+        System.err.println("Usage: ArenaApp [--demo] [--data path] [--capture directory]");
         System.exit(2);
       }
     }
@@ -968,7 +1004,7 @@ public final class ArenaApp extends JFrame {
       Repository repository = new Repository(data);
       ArenaService service;
       try {
-        service = new ArenaService(repository, true);
+        service = new ArenaService(repository, demo || capture != null); // The screenshots use demo accounts.
       } catch (Exception e) {
         repository.close();
         throw e;

@@ -110,6 +110,12 @@ public final class ArenaUiSmokeTest {
     find(dialog, JButton.class, b -> b.getText().equals(UIManager.getString("OptionPane." + key + "ButtonText"))).doClick();
   }
 
+  private static boolean hasText(String text) {
+    return children(app).stream().anyMatch(c -> c instanceof JTextArea a && a.getText().contains(text));
+  }
+
+  private static JTextField input(String name) { return find(app, JTextField.class, f -> name.equals(f.getName())); }
+
   private static long cards() {
     return children(app).stream()
         .filter(
@@ -647,6 +653,23 @@ public final class ArenaUiSmokeTest {
           as("judge1"); service.recordMatchScore(service.matches(cid).get(0).id(), 1, 1);
           visit("organizer1", cid); tableIn("Results preview");
           check(hasLabel("Joint champions: Code Warriors, Team Alpha"), "Joint champions not named");
+        });
+        test("UI-30", "An empty Arena asks for the first administrator and never shows a demo password", () -> {
+          button("Sign out").doClick(); check(hasText("Campus@2026"), "Demo hint missing for demo data");
+          ArenaApp demoApp = app; ArenaService demoService = service;
+          try (Repository empty = new Repository(Files.createTempDirectory(Path.of("build"), "ui-setup-").resolve("arena.bin"))) {
+            service = new ArenaService(empty, false, CLOCK); app = new ArenaApp(service); app.setVisible(true);
+            check(!hasButton("Sign in  →") && !hasText("Campus@2026"), "Sign-in shown before setup");
+            input("setup-name").setText("Real Admin"); input("setup-email").setText("real@campus.test");
+            input("setup-password").setText("Campus@2026");
+            button("Create administrator  →").doClick();
+            check(hasButton("People") && service.users().size() == 1, "Administrator not signed in after setup");
+            button("Sign out").doClick();
+            check(hasButton("Sign in  →") && !hasText("Campus@2026"), "Demo password shown for real data");
+            app.dispose();
+          } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e);
+          } finally { app = demoApp; service = demoService; }
+          login("organizer1");
         });
       } finally {
         SwingUtilities.invokeAndWait(

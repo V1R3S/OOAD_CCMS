@@ -666,6 +666,41 @@ public final class ArenaTournamentTest {
       check(rows.stream().map(Standing::rank).toList().equals(List.of(1, 2, 2)), "Wrong ranks: " + rows);
       check(rows.get(0).detail().startsWith("Champion · ") && !rows.get(1).detail().contains("hampion"), "Wrong champion label");
     });
+    test("AR-46", "An empty data file asks for the first administrator and contains no known password", () -> {
+      Path file = Files.createTempDirectory(Path.of("build"), "arena-empty-").resolve("arena.bin");
+      try (Repository repository = new Repository(file)) {
+        ArenaService service = new ArenaService(repository, false, CLOCK);
+        check(service.needsFirstAdministrator() && !service.demoData(), "Empty file not recognised");
+        rejects("incorrect", () -> as(service, "admin"));
+        rejects("8 characters", () -> service.createFirstAdministrator("Real Admin", "real@campus.test", "short"));
+        rejects("valid email", () -> service.createFirstAdministrator("Real Admin", "real", "Campus@2026"));
+        Path blocker = Files.createDirectory(Path.of(file + ".tmp")); Files.writeString(blocker.resolve("block"), "x");
+        rejects("no changes", () -> service.createFirstAdministrator("Real Admin", "real@campus.test", "Campus@2026"));
+        check(service.needsFirstAdministrator(), "Failed setup left an account"); rejects("sign in", service::currentUser);
+        Files.delete(blocker.resolve("block")); Files.delete(blocker);
+        service.createFirstAdministrator("Real Admin", "real@campus.test", "Campus@2026");
+        check(service.currentUser().role() == Role.ADMIN && service.users().size() == 1, "Administrator not signed in");
+        check(service.audit().size() == 1 && service.audit().get(0).actor().equals("Real Admin"), "Setup not audited");
+        rejects("already exists", () -> service.createFirstAdministrator("Second", "second@campus.test", "Campus@2026"));
+        ArenaService restarted = new ArenaService(repository, true, CLOCK);
+        check(!restarted.needsFirstAdministrator() && !restarted.demoData(), "Demo data mixed into real data");
+        as(restarted, "real");
+      }
+    });
+    test("AR-47", "Demo data is loaded only on request and recognised in old files", () -> {
+      Path file = Files.createTempDirectory(Path.of("build"), "arena-demo-").resolve("arena.bin");
+      try (Repository repository = new Repository(file)) {
+        check(!new ArenaService(repository, false, CLOCK).demoData(), "Demo data without asking");
+        ArenaService filled = new ArenaService(repository, true, CLOCK);
+        check(filled.demoData() && !filled.needsFirstAdministrator(), "Demo missing for an unused file"); as(filled, "admin");
+        check(new ArenaService(repository, false, CLOCK).demoData(), "Demo data not recognised after a restart");
+      }
+      Path copy = Files.createTempDirectory(Path.of("build"), "legacy-demo-").resolve("campus.bin");
+      Files.copy(Path.of("src/test/resources/legacy-active-v1.bin"), copy);
+      try (Repository repository = new Repository(copy)) {
+        check(new ArenaService(repository, false, CLOCK).demoData(), "Old demo file not recognised");
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);
