@@ -589,7 +589,7 @@ public final class ArenaApp extends JFrame {
                     r -> {
                       Team t = service.team(r.teamId());
                       return new Object[] {
-                        t.name(), service.userName(t.captainId()), r.members().size()
+                        t.name(), service.userName(r.captainId()), r.members().size()
                       };
                     })
                 .toList()));
@@ -752,7 +752,7 @@ public final class ArenaApp extends JFrame {
                   },
                   false),
               BorderLayout.EAST);
-        else row.add(label("YOU’RE THE CAPTAIN", 11, ACCENT, true), BorderLayout.EAST);
+        else row.add(captainActions(t), BorderLayout.EAST);
       }
       List<JoinRequest> waiting =
           t.captainId().equals(me)
@@ -764,6 +764,30 @@ public final class ArenaApp extends JFrame {
       gap(p, 13);
     }
     refresh();
+  }
+
+  private JPanel captainActions(Team t) {
+    JPanel actions = panel(new FlowLayout(FlowLayout.RIGHT, 8, 12), WHITE);
+    actions.add(label("YOU’RE THE CAPTAIN", 11, ACCENT, true));
+    if (t.members().size() > 1)
+      actions.add(button("Change captain", () -> dialogs.captainDialog(t), false));
+    actions.add(
+        button(
+            "Delete team",
+            () -> {
+              if (JOptionPane.showConfirmDialog(
+                      this,
+                      "Delete " + t.name() + "? Results of past competitions stay.",
+                      "Delete team",
+                      JOptionPane.YES_NO_OPTION,
+                      JOptionPane.WARNING_MESSAGE)
+                  == JOptionPane.YES_OPTION) {
+                service.deleteTeam(t.id());
+                teamsPage();
+              }
+            },
+            false));
+    return actions;
   }
 
   private JPanel joinRequestList(List<JoinRequest> waiting) {

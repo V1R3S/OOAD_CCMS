@@ -95,11 +95,20 @@ public final class Model {
     }
   }
 
-  public record Team(String id, String name, String captainId, List<String> members)
+  /** A closed team was deleted by its captain. It is kept, because old results still name it. */
+  public record Team(String id, String name, String captainId, List<String> members, boolean closed)
       implements Serializable {
     public Team {
       members = List.copyOf(members);
     }
+
+    public Team(String id, String name, String captainId, List<String> members) {
+      this(id, name, captainId, members, false);
+    }
+
+    public Team withCaptain(String userId) { return new Team(id, name, userId, members); }
+
+    public Team close() { return new Team(id, name, captainId, members, true); }
 
     public Team withMember(String userId) {
       List<String> more = new ArrayList<>(members);
@@ -197,11 +206,16 @@ public final class Model {
     return null; // New combinations have no legacy equivalent. Never mislabel them as PROJECT.
   }
 
-  /** Keeps the members the team had when it registered. The team itself may change later. */
-  public record Registration(String id, String competitionId, String teamId, List<String> members)
+  /** Keeps the members and captain of the team in this competition. The team itself may change later. */
+  public record Registration(
+      String id, String competitionId, String teamId, List<String> members, String captainId)
       implements Serializable {
     public Registration {
       if (members != null) members = List.copyOf(members); // Null only while an older file is read.
+    }
+
+    public Registration withCaptain(String userId) {
+      return new Registration(id, competitionId, teamId, members, userId);
     }
   }
 
@@ -293,11 +307,15 @@ public final class Model {
     /** Older files have no rosters. Teams were locked then, so the current members are the original ones. */
     private void addMissingRosters() {
       registrations.replaceAll(
-          (id, r) ->
-              r.members() != null
-                  ? r
-                  : new Registration(
-                      id, r.competitionId(), r.teamId(), teams.get(r.teamId()).members()));
+          (id, r) -> {
+            Team t = teams.get(r.teamId());
+            return new Registration(
+                id,
+                r.competitionId(),
+                r.teamId(),
+                r.members() != null ? r.members() : t.members(),
+                r.captainId() != null ? r.captainId() : t.captainId());
+          });
     }
 
     private Map<String, User> users = new LinkedHashMap<>();

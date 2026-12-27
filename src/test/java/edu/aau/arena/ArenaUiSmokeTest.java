@@ -625,6 +625,18 @@ public final class ArenaUiSmokeTest {
           button("Accept").doClick();
           check(service.team("nova").members().contains("student3") && !hasButton("Accept"), "Request not accepted");
         });
+        test("UI-28", "A captain deletes one team and hands over another on the team page", () -> {
+          openPage("student10", "My teams");
+          modal(() -> button("Delete team").doClick(), dialog -> answer(dialog, "no"));
+          check(hasLabel("UI Old Roster"), "Answering No deleted the team");
+          modal(() -> button("Delete team").doClick(), dialog -> answer(dialog, "yes"));
+          check(!hasLabel("UI Old Roster"), "Deleted team still listed");
+          visit("organizer1", service.competitions().stream().filter(c -> c.title().equals("UI Archived Quiz")).findFirst().orElseThrow().id());
+          check(tableIn("Teams").getValueAt(0, 0).equals("UI Old Roster"), "Archived event lost the deleted team");
+          openPage("student9", "My teams");
+          modal(() -> button("Change captain").doClick(), dialog -> answer(dialog, "ok"));
+          check(service.team("nova").captainId().equals("student10") && !hasButton("Change captain"), "Captaincy not transferred");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

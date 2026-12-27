@@ -158,6 +158,7 @@ public final class DemoData {
 
   private static void registration(State s, String cid, String tid) {
     String id = cid + "-" + tid;
-    s.registrations().put(id, new Registration(id, cid, tid, s.teams().get(tid).members()));
+    Team t = s.teams().get(tid);
+    s.registrations().put(id, new Registration(id, cid, tid, t.members(), t.captainId()));
   }
 }

@@ -239,6 +239,23 @@ final class AppDialogs {
         .toList();
   }
 
+  void captainDialog(Team t) {
+    List<String> others = t.members().stream().filter(m -> !m.equals(t.captainId())).toList();
+    JComboBox<String> choice =
+        new JComboBox<>(others.stream().map(service::userName).toArray(String[]::new));
+    choice.setRenderer(plainRenderer());
+    int answer =
+        JOptionPane.showConfirmDialog(
+            app,
+            new Object[] {"Choose the new captain of the team.", choice},
+            "Change captain",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE);
+    if (answer != JOptionPane.OK_OPTION) return;
+    service.transferCaptaincy(t.id(), others.get(choice.getSelectedIndex()));
+    app.showPage("My teams");
+  }
+
   void registrationDialog(Competition c, boolean withdraw) {
     List<Team> teams = captainTeams();
     if (teams.isEmpty())

@@ -75,6 +75,17 @@ public final class ArenaTournamentTest {
       login(CAPTAINS[team]);
       service.submit(cid, TEAMS[team], "Project", "A complete project.", "https://example.com/project");
     }
+    /** A finished and archived quiz with all five teams. */
+    String archivedQuiz() {
+      String cid = start(CompetitionType.QUIZ, TournamentFormat.SCORE_BASED, 5);
+      service.advance(cid); login("judge1");
+      for (String team : TEAMS) service.evaluate(cid, team, 10, 0, 0, "Official score");
+      login("organizer1"); service.advance(cid); service.advance(cid);
+      return cid;
+    }
+    Registration entry(String cid, String team) {
+      return service.registrations(cid).stream().filter(r -> r.teamId().equals(team)).findFirst().orElseThrow();
+    }
     public void close() throws Exception { repository.close(); }
   }
   private static void as(ArenaService service, String user) { service.login(user + "@campus.test", "Campus@2026"); }
@@ -604,6 +615,41 @@ public final class ArenaTournamentTest {
           as(service, "student8"); service.requestToJoin(team);
           check(repository.load().joinRequests().size() == 1, name + ": request not saved");
         }
+      }
+    });
+    test("AR-43", "A captain hands the team over and may then leave", () -> {
+      try (Fixture f = new Fixture()) {
+        String old = f.archivedQuiz(), running = f.start(CompetitionType.PROJECT, TournamentFormat.SCORE_BASED, 5);
+        f.login("student10"); rejects("captain", () -> f.service.transferCaptaincy("nova", "student10"));
+        f.login("student9");
+        rejects("another member", () -> f.service.transferCaptaincy("nova", "student1"));
+        rejects("another member", () -> f.service.transferCaptaincy("nova", "student9"));
+        f.service.transferCaptaincy("nova", "student10");
+        rejects("captain", () -> f.service.submit(running, "nova", "Project", "Done", "https://example.com"));
+        f.login("student10"); f.service.submit(running, "nova", "Project", "Done", "https://example.com");
+        check(f.entry(old, "nova").captainId().equals("student9"), "Archived event shows the new captain");
+        check(f.entry(running, "nova").captainId().equals("student10"), "Running event shows the old captain");
+        f.login("organizer1"); f.service.cancel(running);
+        f.login("student9"); f.service.leaveTeam("nova");
+        check(f.repository.load().teams().get("nova").members().equals(List.of("student10")), "Former captain still in the team");
+      }
+    });
+    test("AR-44", "A deleted team disappears but its old results stay", () -> {
+      try (Fixture f = new Fixture()) {
+        String old = f.archivedQuiz();
+        f.login("student1"); rejects("locked", () -> f.service.deleteTeam("alpha")); f.service.requestToJoin("nova");
+        f.login("student10"); rejects("captain", () -> f.service.deleteTeam("nova"));
+        f.login("student9"); f.service.deleteTeam("nova");
+        check(f.service.teams().stream().noneMatch(t -> t.id().equals("nova")), "Deleted team still listed");
+        check(f.service.standings(old).stream().anyMatch(s -> s.team().equals("Nova Labs")), "Old result lost the team");
+        check(f.service.standingsCsv(old).contains("Nova Labs"), "Old CSV lost the team");
+        check(f.service.evaluations(old).size() == 1, "Former member lost the feedback");
+        rejects("deleted", () -> f.service.register("hackathon", "nova"));
+        rejects("deleted", () -> f.service.deleteTeam("nova"));
+        check(!f.service.createTeam("Nova Labs").id().equals("nova"), "Name cannot be used again");
+        f.login("student1"); check(f.service.joinRequests().isEmpty(), "Request for a deleted team remains");
+        rejects("deleted", () -> f.service.requestToJoin("nova"));
+        check(new ArenaService(f.repository, false, CLOCK) != null && f.repository.load().teams().get("nova").closed(), "Deletion not on disk");
       }
     });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");

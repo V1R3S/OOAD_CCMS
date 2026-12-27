@@ -108,7 +108,7 @@ public final class ArenaService {
 
   public List<Team> teams() {
     currentUser();
-    return List.copyOf(state.teams().values());
+    return state.teams().values().stream().filter(t -> !t.closed()).toList();
   }
 
   public List<Competition> competitions() {
@@ -212,6 +212,7 @@ public final class ArenaService {
   }
 
   private void captain(Team t) {
+    requireOpen(t);
     require(
         t.captainId().equals(currentUser().id()), "Only the team captain can perform this action.");
   }
@@ -275,7 +276,7 @@ public final class ArenaService {
     User u = role(Role.STUDENT);
     String n = text(name, "Team name", 60);
     require(
-        state.teams().values().stream().noneMatch(t -> t.name().equalsIgnoreCase(n)),
+        teams().stream().noneMatch(t -> t.name().equalsIgnoreCase(n)),
         "That team name is already in use.");
     return change(
         "Created team: " + n,
@@ -286,11 +287,20 @@ public final class ArenaService {
         });
   }
 
+  private static void requireOpen(Team t) {
+    require(!t.closed(), "This team was deleted.");
+  }
+
+  private boolean finished(Registration r) {
+    return state.competitions().get(r.competitionId()).phase().finished();
+  }
+
   private void requireUnlockedRoster(String tid) {
+    requireOpen(team(tid));
     require(
         state.registrations().values().stream()
             .filter(r -> r.teamId().equals(tid))
-            .allMatch(r -> state.competitions().get(r.competitionId()).phase().finished()),
+            .allMatch(this::finished),
         "This roster is locked until every competition the team is registered in is archived or cancelled.");
   }
 
@@ -355,13 +365,43 @@ public final class ArenaService {
     require(t.members().size() < 8, "A team can have at most eight members.");
   }
 
+  /** Allowed during a competition, because the roster stays the same. Finished events keep the old captain. */
+  public void transferCaptaincy(String tid, String uid) {
+    Team t = team(tid);
+    captain(t);
+    require(
+        t.members().contains(uid) && !uid.equals(t.captainId()),
+        "Choose another member of the team as the new captain.");
+    change(
+        "Made " + userName(uid) + " captain of team: " + t.name(),
+        () -> {
+          state.teams().put(tid, t.withCaptain(uid));
+          state.registrations().replaceAll(
+              (id, r) -> r.teamId().equals(tid) && !finished(r) ? r.withCaptain(uid) : r);
+          return null;
+        });
+  }
+
+  public void deleteTeam(String tid) {
+    Team t = team(tid);
+    captain(t);
+    requireUnlockedRoster(tid);
+    change(
+        "Deleted team: " + t.name(),
+        () -> {
+          state.teams().put(tid, t.close());
+          state.joinRequests().values().removeIf(r -> r.teamId().equals(tid));
+          return null;
+        });
+  }
+
   public void leaveTeam(String tid) {
     Team t = team(tid);
     String uid = role(Role.STUDENT).id();
     require(t.members().contains(uid), "You are not a member of this team.");
     require(
         !t.captainId().equals(uid),
-        "The captain must keep the team. Create or join another team if needed.");
+        "Make another member captain before you leave, or delete the team.");
     requireUnlockedRoster(tid);
     change(
         "Left team: " + t.name(),
@@ -532,7 +572,7 @@ public final class ArenaService {
     change(
         "Registered " + t.name() + " in " + c.title(),
         () -> {
-          Registration r = new Registration(id(), cid, tid, t.members());
+          Registration r = new Registration(id(), cid, tid, t.members(), t.captainId());
           state.registrations().put(r.id(), r);
           return null;
         });
