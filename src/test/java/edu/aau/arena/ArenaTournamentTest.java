@@ -701,6 +701,28 @@ public final class ArenaTournamentTest {
         check(new ArenaService(repository, false, CLOCK).demoData(), "Old demo file not recognised");
       }
     });
+    test("AR-48", "An administrator sets a temporary password that must be changed at the next sign-in", () -> {
+      try (Fixture f = new Fixture()) {
+        rejects("role", () -> f.service.setTemporaryPassword("student1", "Temporary-1"));
+        f.login("admin");
+        rejects("change password", () -> f.service.setTemporaryPassword("admin", "Temporary-1"));
+        rejects("account does not exist", () -> f.service.setTemporaryPassword("nobody", "Temporary-1"));
+        rejects("8 characters", () -> f.service.setTemporaryPassword("student1", "short"));
+        f.service.setTemporaryPassword("student1", "Temporary-1");
+        check(f.service.audit().get(f.service.audit().size() - 1).action().equals("Set a temporary password for: Maya Hassan"), "Audit entry wrong");
+        check(!new String(Files.readAllBytes(f.file), java.nio.charset.StandardCharsets.ISO_8859_1).contains("Temporary-1"), "Password readable in the file");
+        rejects("incorrect", () -> f.login("student1"));
+        ArenaService restarted = new ArenaService(f.repository, false, CLOCK);
+        restarted.login("student1@campus.test", "Temporary-1");
+        check(restarted.passwordChangeRequired(), "Change not required");
+        rejects("new password", restarted::competitions); rejects("new password", () -> restarted.createTeam("Too early"));
+        rejects("different", () -> restarted.changePassword("Temporary-1", "Temporary-1"));
+        restarted.changePassword("Temporary-1", "My-own-password");
+        check(!restarted.passwordChangeRequired() && !restarted.competitions().isEmpty(), "Still blocked after the change");
+        rejects("incorrect", () -> restarted.login("student1@campus.test", "Temporary-1"));
+        restarted.login("student1@campus.test", "My-own-password"); check(!restarted.passwordChangeRequired(), "Asked again");
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);

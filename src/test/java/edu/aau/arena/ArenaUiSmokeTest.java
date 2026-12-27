@@ -671,6 +671,23 @@ public final class ArenaUiSmokeTest {
           } finally { app = demoApp; service = demoService; }
           login("organizer1");
         });
+        test("UI-31", "A temporary password from the administrator leads to choosing a new one", () -> {
+          openPage("admin", "People");
+          JTable people = find(app, JTable.class, t -> true);
+          int row = 0; while (!"student8@campus.test".equals(people.getValueAt(row, 1))) row++;
+          people.setRowSelectionInterval(row, row);
+          modal(() -> button("Set temporary password").doClick(), dialog -> {
+            find(dialog, JPasswordField.class, f -> true).setText("Temporary-1");
+            find(dialog, JButton.class, b -> b.getText().equals("Save")).doClick();
+          });
+          button("Sign out").doClick();
+          input("login-email").setText("student8@campus.test"); input("login-password").setText("Temporary-1");
+          button("Sign in  →").doClick();
+          check(!hasButton("Overview"), "Workspace opened with a temporary password");
+          input("new-password").setText("My-own-password"); button("Save and continue  →").doClick();
+          check(hasButton("Overview") && service.currentUser().id().equals("student8"), "Not signed in with the new password");
+          button("Sign out").doClick(); login("organizer1");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {

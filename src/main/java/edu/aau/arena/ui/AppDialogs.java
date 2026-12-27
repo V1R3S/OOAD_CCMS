@@ -451,6 +451,22 @@ final class AppDialogs {
         });
   }
 
+  void temporaryPasswordDialog(UserSummary u) {
+    JPanel p = form();
+    JPasswordField pass = new JPasswordField();
+    styleField(pass);
+    row(p, 0, "Account", label(u.name() + " · " + u.email(), 13, MUTED, false));
+    row(p, 1, "Temporary password (8+ characters)", pass);
+    dialog(
+        "Set temporary password",
+        p,
+        () -> {
+          service.setTemporaryPassword(u.id(), new String(pass.getPassword()));
+          pass.setText("");
+          app.showPage("People");
+        });
+  }
+
   void passwordDialog() {
     JPanel p = form();
     JPasswordField old = new JPasswordField(), next = new JPasswordField();

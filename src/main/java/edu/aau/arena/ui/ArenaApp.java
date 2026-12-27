@@ -4,6 +4,7 @@ import static edu.aau.ccms.Model.*;
 import static edu.aau.arena.ui.ArenaTheme.*;
 import static edu.aau.arena.ui.UiComponents.*;
 
+import edu.aau.arena.model.UserSummary;
 import edu.aau.arena.repository.Repository;
 import edu.aau.arena.rules.CompetitionRules;
 import edu.aau.arena.service.ArenaService;
@@ -168,9 +169,11 @@ public final class ArenaApp extends JFrame {
         button(
             "Sign in  →",
             () -> {
-              service.login(email.getText(), new String(password.getPassword()));
+              String typed = new String(password.getPassword());
+              service.login(email.getText(), typed);
               password.setText("");
-              showShell();
+              if (service.passwordChangeRequired()) showNewPassword(typed);
+              else showShell();
             },
             true);
     UiComponents.add(form, sign);
@@ -186,6 +189,35 @@ public final class ArenaApp extends JFrame {
       demo.setMaximumSize(new Dimension(400, 90));
       UiComponents.add(form, demo);
     }
+    showWelcome(form);
+  }
+
+  private void showNewPassword(String temporary) {
+    JPanel form =
+        welcomeForm("Choose a new password.", "Your administrator gave you a temporary one.");
+    JPasswordField password =
+        formField(form, "new-password", "New password (8+ characters)", new JPasswordField());
+    JButton save =
+        button(
+            "Save and continue  →",
+            () -> {
+              service.changePassword(temporary, new String(password.getPassword()));
+              password.setText("");
+              showShell();
+            },
+            true);
+    UiComponents.add(form, save);
+    gap(form, 12);
+    UiComponents.add(
+        form,
+        button(
+            "Back to sign in",
+            () -> {
+              service.logout();
+              showLogin();
+            },
+            false));
+    getRootPane().setDefaultButton(save);
     showWelcome(form);
   }
 
@@ -881,15 +913,29 @@ public final class ArenaApp extends JFrame {
             "The people behind the possibilities.",
             "Create student, judge, organizer, and administrator accounts for this local"
                 + " workspace.");
-    UiComponents.add(p, button("+  Add account", dialogs::userDialog, true));
-    gap(p, 20);
-    UiComponents.add(
-        p,
+    List<UserSummary> users = service.users();
+    JScrollPane directory =
         table(
             new String[] {"Name", "Email", "Role"},
-            service.users().stream()
+            users.stream()
                 .map(u -> new Object[] {u.name(), u.email(), title(u.role())})
-                .toList()));
+                .toList());
+    JTable grid = (JTable) directory.getViewport().getView();
+    JPanel actions = panel(new FlowLayout(FlowLayout.LEFT, 8, 0), PAPER);
+    actions.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+    actions.add(button("+  Add account", dialogs::userDialog, true));
+    actions.add(
+        button(
+            "Set temporary password",
+            () -> {
+              int row = grid.getSelectedRow();
+              if (row < 0) throw new IllegalArgumentException("Select an account first.");
+              dialogs.temporaryPasswordDialog(users.get(grid.convertRowIndexToModel(row)));
+            },
+            false));
+    UiComponents.add(p, actions);
+    gap(p, 20);
+    UiComponents.add(p, directory);
     refresh();
   }
 

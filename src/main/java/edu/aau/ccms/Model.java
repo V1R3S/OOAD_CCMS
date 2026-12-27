@@ -87,8 +87,18 @@ public final class Model {
     }
   }
 
-  public record User(String id, String name, String email, Role role, String password)
+  /** The password is a salted hash. A temporary one must be changed before anything else. */
+  public record User(
+      String id, String name, String email, Role role, String password, boolean temporaryPassword)
       implements Serializable {
+    public User(String id, String name, String email, Role role, String password) {
+      this(id, name, email, role, password, false);
+    }
+
+    public User withPassword(String hash, boolean temporary) {
+      return new User(id, name, email, role, hash, temporary);
+    }
+
     @Override
     public String toString() {
       return name + " · " + role;

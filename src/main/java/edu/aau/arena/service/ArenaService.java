@@ -75,10 +75,21 @@ public final class ArenaService {
     session = null;
   }
 
-  private User currentAccount() {
+  private User signedIn() {
     User user = state.users().get(session);
     if (user == null) throw new IllegalArgumentException("Sign in to continue.");
     return user;
+  }
+
+  /** Every operation asks for this account, so a temporary password opens nothing. */
+  private User currentAccount() {
+    User user = signedIn();
+    require(!user.temporaryPassword(), "Choose a new password first.");
+    return user;
+  }
+
+  public boolean passwordChangeRequired() {
+    return signedIn().temporaryPassword();
   }
 
   private User role(Role... roles) {
@@ -287,16 +298,27 @@ public final class ArenaService {
     return new User(id(), n, e, userRole, Passwords.hash(password));
   }
 
+  public void setTemporaryPassword(String uid, String password) {
+    User admin = role(Role.ADMIN);
+    User u = state.users().get(uid);
+    require(u != null, "Account does not exist.");
+    require(!u.id().equals(admin.id()), "Use Change password for your own account.");
+    String hash = Passwords.hash(password);
+    change(
+        "Set a temporary password for: " + u.name(),
+        () -> state.users().put(uid, u.withPassword(hash, true)));
+  }
+
   public void changePassword(String oldPassword, String newPassword) {
-    User u = currentAccount();
+    User u = signedIn();
     require(Passwords.verify(oldPassword, u.password()), "Current password is incorrect.");
+    require(
+        !u.temporaryPassword() || !oldPassword.equals(newPassword),
+        "Choose a password that is different from the temporary one.");
     String hash = Passwords.hash(newPassword);
     change(
         "Changed own password",
-        () -> {
-          state.users().put(u.id(), new User(u.id(), u.name(), u.email(), u.role(), hash));
-          return null;
-        });
+        () -> state.users().put(u.id(), u.withPassword(hash, false)));
   }
 
   public Team createTeam(String name) {
