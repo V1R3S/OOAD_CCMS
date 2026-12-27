@@ -77,7 +77,8 @@ final class CompetitionViews {
         label(
             title(competition.phase()),
             10,
-            competition.phase() == Phase.JUDGING ? GOLD : GREEN,
+            competition.phase() == Phase.JUDGING ? GOLD
+                : competition.phase() == Phase.CANCELLED ? MUTED : GREEN,
             true);
     status.setOpaque(true);
     status.setBackground(new Color(237, 243, 236));

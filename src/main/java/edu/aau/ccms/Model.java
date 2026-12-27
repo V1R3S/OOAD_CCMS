@@ -57,10 +57,17 @@ public final class Model {
     ACTIVE,
     JUDGING,
     PUBLISHED,
-    ARCHIVED;
+    ARCHIVED,
+    CANCELLED; // Last, because it is not a step: next() never leads here.
 
     /** True once everybody may see the results. */
     public boolean resultsVisible() { return this == PUBLISHED || this == ARCHIVED; }
+
+    /** Results that everybody has seen cannot be taken back. */
+    public boolean canCancel() { return !resultsVisible() && this != CANCELLED; }
+
+    /** True once nothing can happen in the competition any more. */
+    public boolean finished() { return this == ARCHIVED || this == CANCELLED; }
 
     /** The step that follows when the organizer advances the competition. */
     public Phase next() {
@@ -70,7 +77,7 @@ public final class Model {
         case ACTIVE -> JUDGING;
         case JUDGING -> PUBLISHED;
         case PUBLISHED -> ARCHIVED;
-        case ARCHIVED -> throw new IllegalStateException("No phase follows " + this + ".");
+        case ARCHIVED, CANCELLED -> throw new IllegalStateException("No phase follows " + this + ".");
       };
     }
 

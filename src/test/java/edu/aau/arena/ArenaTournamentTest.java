@@ -487,6 +487,38 @@ public final class ArenaTournamentTest {
         rejects("registration", () -> late.extendDeadline(cid, DEADLINE.plusDays(2)));
       }
     });
+    test("AR-35", "A competition can be cancelled in every phase before publication and then stays closed", () -> {
+      try (Fixture f = new Fixture()) {
+        String draft = f.create(CompetitionType.PROJECT, TournamentFormat.SCORE_BASED).id();
+        for (String cid : List.of(draft, "hackathon", "league", "quiz")) {
+          f.login("organizer1"); f.service.cancel(cid);
+          check(f.service.competition(cid).phase() == Phase.CANCELLED, "Not cancelled: " + cid);
+          check(f.service.audit().get(f.service.audit().size() - 1).action().startsWith("Cancelled competition"), "Not in the audit log");
+          rejects("cancelled", () -> f.service.advance(cid));
+          rejects("cancelled", () -> f.service.cancel(cid));
+          rejects("extended only", () -> f.service.extendDeadline(cid, DEADLINE.plusDays(1)));
+          rejects("no results", () -> f.service.standings(cid));
+          rejects("no results", () -> f.service.standingsCsv(cid));
+          f.login("student1"); rejects("no results", () -> f.service.standings(cid));
+        }
+        rejects("no results", () -> f.service.leagueStandings("league"));
+        f.login("judge3"); Match m = f.service.matches("league").get(0);
+        rejects("active", () -> f.service.recordMatchScore(m.id(), 1, 0));
+        f.login("student9"); rejects("not open", () -> f.service.register("hackathon", "nova"));
+        check(f.repository.load().competitions().get("league").phase() == Phase.CANCELLED, "Cancellation not on disk");
+      }
+    });
+    test("AR-36", "Published events cannot be cancelled and only the owner or an admin may cancel", () -> {
+      try (Fixture f = new Fixture()) {
+        rejects("published", () -> f.service.cancel("programming"));
+        f.service.advance("programming"); rejects("published", () -> f.service.cancel("programming"));
+        for (String user : List.of("organizer2", "judge1", "student1")) {
+          f.login(user); rejects("owning organizer", () -> f.service.cancel("hackathon"));
+        }
+        f.login("admin"); f.service.cancel("hackathon");
+        check(f.service.competition("hackathon").phase() == Phase.CANCELLED, "Admin could not cancel");
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);

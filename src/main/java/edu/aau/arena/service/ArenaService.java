@@ -388,6 +388,19 @@ public final class ArenaService {
         });
   }
 
+  public void cancel(String cid) {
+    Competition c = competition(cid);
+    manager(c);
+    require(c.phase() != Phase.CANCELLED, "This competition is already cancelled.");
+    require(c.phase().canCancel(), "A competition with published results cannot be cancelled.");
+    change(
+        "Cancelled competition: " + c.title() + " (was " + c.phase() + ")",
+        () -> {
+          state.competitions().put(cid, c.withPhase(Phase.CANCELLED));
+          return null;
+        });
+  }
+
   /** The only rule that may change after the draft, and only in the teams' favour. */
   public void extendDeadline(String cid, LocalDateTime deadline) {
     Competition c = competition(cid);
@@ -571,6 +584,7 @@ public final class ArenaService {
     Competition c = competition(cid);
     manager(c);
     require(c.phase() != Phase.ARCHIVED, "This competition is already archived.");
+    require(c.phase() != Phase.CANCELLED, "This competition was cancelled.");
     List<Registration> entries = registrations(cid);
     TournamentRules tournament = TournamentRules.forFormat(c.tournamentFormat());
     if (c.phase() == Phase.DRAFT)
@@ -631,7 +645,7 @@ public final class ArenaService {
     else
       require(
           entries.stream().anyMatch(r -> !missedSubmission(c, r.teamId())),
-          "No team submitted before the deadline. Extend the deadline to continue.");
+          "No team submitted before the deadline. Extend the deadline or cancel the competition.");
   }
 
   private boolean missedSubmission(Competition c, String tid) {
@@ -694,11 +708,17 @@ public final class ArenaService {
         .toList();
   }
 
-  public List<Standing> standings(String cid) {
-    Competition c = competition(cid);
+  /** Managers may preview results before publication. A cancelled competition never has any. */
+  private void requireResults(Competition c) {
+    require(c.phase() != Phase.CANCELLED, "A cancelled competition has no results.");
     require(
         c.phase().resultsVisible() || manages(c),
         "Results are released when the organizer publishes them.");
+  }
+
+  public List<Standing> standings(String cid) {
+    Competition c = competition(cid);
+    requireResults(c);
     if (c.tournamentFormat() != TournamentFormat.SCORE_BASED)
       return TournamentRules.forFormat(c.tournamentFormat()).standings(
           registrations(cid).stream().map(Registration::teamId).toList(), matches(cid), tid -> team(tid).name());
@@ -769,8 +789,7 @@ public final class ArenaService {
   public List<LeagueStanding> leagueStandings(String cid) {
     Competition c = competition(cid);
     require(c.tournamentFormat() == TournamentFormat.ROUND_ROBIN, "This is not a league competition.");
-    require(c.phase().resultsVisible() || manages(c),
-        "Results are released when the organizer publishes them.");
+    requireResults(c);
     return new RoundRobinRules().table(registrations(cid).stream().map(Registration::teamId).toList(),
         matches(cid), tid -> team(tid).name());
   }

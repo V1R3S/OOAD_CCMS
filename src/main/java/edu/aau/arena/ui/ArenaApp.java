@@ -496,8 +496,10 @@ public final class ArenaApp extends JFrame {
     rules.setMaximumSize(new Dimension(Integer.MAX_VALUE, 115));
     UiComponents.add(summary, rules);
     gap(summary, 16);
-    JPanel stages = panel(new GridLayout(1, 6, 5, 0), WHITE);
+    boolean cancelled = c.phase() == Phase.CANCELLED;
+    JPanel stages = panel(new GridLayout(1, 0, 5, 0), WHITE);
     for (Phase phase : Phase.values()) {
+      if ((phase == Phase.CANCELLED) != cancelled) continue; // The six steps, or only "Cancelled".
       JLabel stage =
           label(title(phase), 12, phase == c.phase() ? WHITE : MUTED, phase == c.phase());
       stage.setOpaque(true);
@@ -520,7 +522,7 @@ public final class ArenaApp extends JFrame {
     if (service.manages(c)) {
       if (c.phase() == Phase.DRAFT)
         actions.add(button("Edit rules & judges", () -> dialogs.competitionDialog(c), false));
-      if (c.phase() != Phase.ARCHIVED)
+      if (!c.phase().finished())
         actions.add(
             button(
                 nextAction(c),
@@ -541,6 +543,23 @@ public final class ArenaApp extends JFrame {
       if (c.phase() == Phase.REGISTRATION
           || (c.phase() == Phase.ACTIVE && ArenaService.requiresSubmission(c)))
         actions.add(button("Extend deadline", () -> dialogs.deadlineDialog(c), false));
+      if (c.phase().canCancel())
+        actions.add(
+            button(
+                "Cancel competition",
+                () -> {
+                  if (JOptionPane.showConfirmDialog(
+                          this,
+                          "Cancel " + c.title() + "? No results will be published. This cannot be undone.",
+                          "Cancel competition",
+                          JOptionPane.YES_NO_OPTION,
+                          JOptionPane.WARNING_MESSAGE)
+                      == JOptionPane.YES_OPTION) {
+                    service.cancel(cid);
+                    showCompetition(cid);
+                  }
+                },
+                false));
     }
     if (service.currentUser().role() == Role.STUDENT) {
       if (c.phase() == Phase.REGISTRATION) {
@@ -631,7 +650,9 @@ public final class ArenaApp extends JFrame {
                           })
                   .toList()));
     }
-    if (c.phase().resultsVisible() || service.manages(c))
+    if (cancelled)
+      tabs.addTab("Leaderboard", empty("This competition was cancelled, so it has no results."));
+    else if (c.phase().resultsVisible() || service.manages(c))
       tabs.addTab(
           c.phase().resultsVisible() ? "Leaderboard" : "Results preview",
           views.leaderboard(c));
@@ -651,6 +672,7 @@ public final class ArenaApp extends JFrame {
       case JUDGING -> "Publish results  →";
       case PUBLISHED -> "Archive competition";
       case ARCHIVED -> "Archived";
+      case CANCELLED -> "Cancelled";
     };
   }
 

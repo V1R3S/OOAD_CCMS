@@ -566,6 +566,23 @@ public final class ArenaUiSmokeTest {
           check(service.competition(cid).deadline().equals(later), "Deadline is " + service.competition(cid).deadline());
           visit("student1", cid); check(!hasButton("Extend deadline"), "Student can extend the deadline");
         });
+        test("UI-25", "Cancelling asks first and then shows the event as cancelled without results", () -> {
+          String cid = startedProject("UI Cancelled Event");
+          visit("organizer1", cid);
+          modal(() -> button("Cancel competition").doClick(), dialog ->
+              find(dialog, JButton.class, b -> b.getText().equals(UIManager.getString("OptionPane.noButtonText"))).doClick());
+          check(service.competition(cid).phase() == Model.Phase.ACTIVE, "Answering No cancelled the event");
+          check(children(app).stream().noneMatch(c -> c instanceof JLabel l && l.getText().equals("Cancelled")), "Running event shows a cancelled step");
+          modal(() -> button("Cancel competition").doClick(), dialog ->
+              find(dialog, JButton.class, b -> b.getText().equals(UIManager.getString("OptionPane.yesButtonText"))).doClick());
+          check(service.competition(cid).phase() == Model.Phase.CANCELLED, "Answering Yes did not cancel the event");
+          check(children(app).stream().anyMatch(c -> c instanceof JLabel l && l.getText().equals("Cancelled")), "Cancelled label missing");
+          check(!hasButton("Cancel competition") && !hasButton("Extend deadline") && !hasButton("Begin judging  →"), "Cancelled event still offers actions");
+          JTabbedPane tabs = find(app, JTabbedPane.class, t -> true);
+          check(tabs.indexOfTab("Results preview") == -1, "Cancelled event previews results");
+          button("Results").doClick();
+          check(children(app).stream().noneMatch(c -> c instanceof JLabel l && l.getText().equals("UI Cancelled Event")), "Cancelled event on the results page");
+        });
       } finally {
         SwingUtilities.invokeAndWait(
             () -> {
