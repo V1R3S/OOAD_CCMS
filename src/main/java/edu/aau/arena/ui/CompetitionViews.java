@@ -270,7 +270,7 @@ final class CompetitionViews {
                             app, "Replace the existing file?", "Export", JOptionPane.YES_NO_OPTION)
                         != JOptionPane.YES_OPTION) return;
                 try {
-                  Files.writeString(path, service.standingsCsv(c.id()));
+                  Files.write(path, service.standingsFile(c.id()));
                   JOptionPane.showMessageDialog(app, "Standings exported.");
                 } catch (IOException e) {
                   throw new IllegalStateException("Could not write that file.", e);

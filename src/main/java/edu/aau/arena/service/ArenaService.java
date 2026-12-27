@@ -10,6 +10,7 @@ import edu.aau.arena.rules.RoundRobinRules;
 import edu.aau.arena.util.Passwords;
 import java.io.*;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.*;
 import java.util.*;
 import java.util.function.Supplier;
@@ -927,6 +928,11 @@ public final class ArenaService {
           .append(csv(s.detail()))
           .append("\r\n");
     return out.toString();
+  }
+
+  /** The CSV as a file. Excel needs the leading byte order mark to recognise UTF-8. */
+  public byte[] standingsFile(String cid) {
+    return ("\uFEFF" + standingsCsv(cid)).getBytes(StandardCharsets.UTF_8);
   }
 
   public List<LeagueStanding> leagueStandings(String cid) {

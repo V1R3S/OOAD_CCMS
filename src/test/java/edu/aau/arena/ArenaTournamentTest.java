@@ -723,6 +723,19 @@ public final class ArenaTournamentTest {
         restarted.login("student1@campus.test", "My-own-password"); check(!restarted.passwordChangeRequired(), "Asked again");
       }
     });
+    test("AR-49", "The exported file marks itself as UTF-8 so Excel shows Arabic team names", () -> {
+      try (Fixture f = new Fixture()) {
+        f.login("student9"); String team = f.service.createTeam("فريق العين").id();
+        f.login("organizer1"); String cid = f.create(CompetitionType.QUIZ, TournamentFormat.SCORE_BASED).id(); f.service.advance(cid);
+        f.login("student9"); f.service.register(cid, team); f.login("student1"); f.service.register(cid, "alpha");
+        f.login("organizer1"); f.service.advance(cid); f.service.advance(cid);
+        f.login("judge1"); f.service.evaluate(cid, team, 20, 0, 0, "Official score"); f.service.evaluate(cid, "alpha", 5, 0, 0, "Official score");
+        f.login("organizer1"); byte[] file = f.service.standingsFile(cid);
+        check(file[0] == (byte) 0xEF && file[1] == (byte) 0xBB && file[2] == (byte) 0xBF, "Byte order mark missing");
+        String text = new String(file, 3, file.length - 3, java.nio.charset.StandardCharsets.UTF_8);
+        check(text.equals(f.service.standingsCsv(cid)) && text.contains("1,\"فريق العين\",20.00"), "Arabic name damaged: " + text);
+      }
+    });
     Files.writeString(Path.of("build/arena-test-results.csv"), "Test ID,Status,Description\n" + String.join("\n", results) + "\n");
     String summary = "Executed " + (passed + failed) + " Arena regression checks: " + passed + " passed, " + failed + " failed.\nExecuted at: " + Instant.now() + "\n";
     Files.writeString(Path.of("build/arena-test-summary.txt"), summary); System.out.print(summary);
